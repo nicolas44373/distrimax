@@ -902,6 +902,8 @@ a.contacto-tarjeta:hover { background: #EBEFF6; transform: translateX(4px); }
   .nav-desplegable.abierto > button .ico { transform: rotate(180deg); }
   .mega { position: static; width: auto; transform: none; box-shadow: none; padding: .5rem 0; display: none; opacity: 1; visibility: visible; }
   .nav-desplegable.abierto .mega { display: block; }
+  .nav-desplegable:hover .mega, .nav-desplegable:focus-within .mega { transform: none; left: auto; }
+  .nav-desplegable:not(.abierto):focus-within .mega { display: none; }
   .mega-grid { grid-template-columns: 1fr; }
   .menu-toggle { position: relative; z-index: 76; }
   .cabecera:has(.nav.abierto) { z-index: 78; }
