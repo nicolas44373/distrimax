@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel de administración · Avícola DistriMax</title>
+  <meta name="theme-color" content="#20201E">
+  <link rel="icon" href="img/logo-gallo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+
+  <!-- ===================== INGRESO ===================== -->
+  <main class="ad-login" id="pantallaLogin" hidden>
+    <form class="ad-login-card" id="formLogin" autocomplete="on">
+      <div class="ad-login-logo" data-logo></div>
+      <h1>Panel de administración</h1>
+      <p>Acceso exclusivo para el personal de DistriMax.</p>
+      <label class="ad-campo"><span>Usuario</span>
+        <input name="usuario" autocomplete="username" required autofocus>
+      </label>
+      <label class="ad-campo"><span>Contraseña</span>
+        <input name="clave" type="password" autocomplete="current-password" required>
+      </label>
+      <p class="ad-error" id="errorLogin" role="alert"></p>
+      <button class="ad-btn ad-btn-primario ad-btn-ancho" type="submit">Ingresar</button>
+      <a class="ad-volver" href="/">← Volver al sitio</a>
+    </form>
+  </main>
+
+  <!-- ===================== SIN SERVIDOR ===================== -->
+  <main class="ad-login" id="pantallaSinServidor" hidden>
+    <div class="ad-login-card">
+      <div class="ad-login-logo" data-logo></div>
+      <h1>El panel necesita el servidor</h1>
+      <p>Abriste este archivo directamente. Para administrar el catálogo, inicia el servidor y entra desde el navegador:</p>
+      <pre class="ad-codigo">node server.js</pre>
+      <p>Luego abre <b>http://localhost:3000/admin</b></p>
+    </div>
+  </main>
+
+  <!-- ===================== PANEL ===================== -->
+  <div class="ad-app" id="pantallaPanel" hidden>
+    <aside class="ad-lateral" id="lateral">
+      <a class="ad-marca" href="/" target="_blank" rel="noopener" data-logo></a>
+      <nav class="ad-menu" id="menu">
+        <button data-tab="productos" class="activo"><span data-ico="paquete"></span>Productos <b id="cuentaProductos"></b></button>
+        <button data-tab="categorias"><span data-ico="grilla"></span>Categorías</button>
+        <button data-tab="sucursales"><span data-ico="ubicacion"></span>Sucursales y envíos</button>
+        <button data-tab="empresa"><span data-ico="tienda"></span>Empresa y contacto</button>
+        <button data-tab="seguridad"><span data-ico="escudo"></span>Seguridad y respaldos</button>
+      </nav>
+      <div class="ad-lateral-pie">
+        <a class="ad-link" href="/" target="_blank" rel="noopener"><span data-ico="ojo"></span>Ver sitio</a>
+        <a class="ad-link" href="/catalogo.html" target="_blank" rel="noopener"><span data-ico="etiqueta"></span>Ver catálogo</a>
+        <button class="ad-link" id="btnSalir"><span data-ico="volver"></span>Cerrar sesión</button>
+        <small id="usuarioActual"></small>
+      </div>
+    </aside>
+
+    <div class="ad-principal">
+      <header class="ad-barra">
+        <button class="ad-btn ad-btn-icono ad-solo-movil" id="btnMenu" aria-label="Menú"><span data-ico="menu"></span></button>
+        <h1 id="tituloSeccion">Productos</h1>
+        <span class="ad-estado" id="estado"></span>
+        <button class="ad-btn" id="btnDescartar" hidden>Descartar</button>
+        <button class="ad-btn ad-btn-primario" id="btnGuardar" disabled><span data-ico="check"></span>Guardar cambios</button>
+      </header>
+
+      <!-- PRODUCTOS -->
+      <section class="ad-seccion" data-seccion="productos">
+        <div class="ad-herramientas">
+          <label class="ad-buscar"><span data-ico="buscar"></span><input id="buscarProd" type="search" placeholder="Buscar por nombre, marca o código…"></label>
+          <select id="filtroCat" class="ad-select"><option value="">Todas las categorías</option></select>
+          <select id="filtroEstado" class="ad-select">
+            <option value="">Visibles y ocultos</option>
+            <option value="visibles">Solo visibles</option>
+            <option value="ocultos">Solo ocultos</option>
+          </select>
+          <span class="ad-espacio"></span>
+          <button class="ad-btn" id="btnAjuste"><span data-ico="etiqueta"></span>Ajustar precios</button>
+          <button class="ad-btn ad-btn-primario" id="btnNuevo"><span data-ico="mas"></span>Nuevo producto</button>
+        </div>
+        <div class="ad-tabla-envoltura">
+          <table class="ad-tabla" id="tablaProductos">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Presentación</th>
+                <th class="der">Precio</th>
+                <th>Venta</th>
+                <th class="cen">Visible</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p class="ad-vacio" id="vacioProductos" hidden>No hay productos con esos filtros.</p>
+        </div>
+        <p class="ad-nota">Tip: puedes cambiar el precio directamente en la tabla. Los productos ocultos no aparecen en el sitio, pero no se borran.</p>
+      </section>
+
+      <!-- CATEGORÍAS -->
+      <section class="ad-seccion" data-seccion="categorias" hidden>
+        <div class="ad-herramientas">
+          <p class="ad-texto">Las categorías ordenan el catálogo y aparecen en la portada con su foto. Puedes reordenarlas con las flechas.</p>
+          <span class="ad-espacio"></span>
+          <button class="ad-btn ad-btn-primario" id="btnNuevaCat"><span data-ico="mas"></span>Nueva categoría</button>
+        </div>
+        <div class="ad-tarjetas" id="listaCategorias"></div>
+      </section>
+
+      <!-- SUCURSALES Y ENVÍOS -->
+      <section class="ad-seccion" data-seccion="sucursales" hidden>
+        <div class="ad-bloque">
+          <div class="ad-bloque-cab">
+            <div><h2>Sucursales</h2><p>Dirección, horario y foto de cada local. El botón “Cómo llegar” usa el texto de búsqueda en Google Maps.</p></div>
+            <button class="ad-btn" id="btnNuevaSuc"><span data-ico="mas"></span>Agregar sucursal</button>
+          </div>
+          <div class="ad-tarjetas" id="listaSucursales"></div>
+        </div>
+        <div class="ad-bloque">
+          <div class="ad-bloque-cab">
+            <div><h2>Zonas de envío</h2><p>Localidades donde hacen entregas. Se muestran en la portada y en el formulario de pedido.</p></div>
+          </div>
+          <div class="ad-zonas" id="listaZonas"></div>
+          <form class="ad-zona-nueva" id="formZona">
+            <input class="ad-input" id="nuevaZona" placeholder="Ej.: Yerba Buena" maxlength="80">
+            <button class="ad-btn" type="submit"><span data-ico="mas"></span>Agregar zona</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- EMPRESA -->
+      <section class="ad-seccion" data-seccion="empresa" hidden>
+        <form class="ad-bloque ad-form" id="formEmpresa">
+          <div class="ad-bloque-cab"><div><h2>Datos de la empresa</h2><p>Se usan en todo el sitio: cabecera, pie, botones de WhatsApp y pedidos.</p></div></div>
+          <div class="ad-grid">
+            <label class="ad-campo"><span>Nombre comercial</span><input name="empresa" maxlength="80"></label>
+            <label class="ad-campo"><span>Eslogan</span><input name="eslogan" maxlength="120"></label>
+            <label class="ad-campo"><span>WhatsApp de pedidos <i>Con código de país, sin espacios. Ej.: 5493815551234</i></span><input name="whatsapp" inputmode="numeric" maxlength="20"></label>
+            <label class="ad-campo"><span>Teléfono visible</span><input name="telefono" maxlength="40"></label>
+            <label class="ad-campo"><span>Email</span><input name="email" type="email" maxlength="120"></label>
+            <label class="ad-campo"><span>Horario general</span><input name="horario" maxlength="120"></label>
+            <label class="ad-campo"><span>Instagram (enlace completo)</span><input name="instagram" type="url" placeholder="https://www.instagram.com/…"></label>
+            <label class="ad-campo"><span>Facebook (enlace completo)</span><input name="facebook" type="url" placeholder="https://www.facebook.com/…"></label>
+            <label class="ad-campo"><span>Símbolo de moneda</span><input name="moneda" maxlength="4"></label>
+            <label class="ad-campo"><span>Pedido mínimo <i>0 = sin pedido mínimo</i></span><input name="pedidoMinimo" type="number" min="0" step="1"></label>
+          </div>
+        </form>
+      </section>
+
+      <!-- SEGURIDAD -->
+      <section class="ad-seccion" data-seccion="seguridad" hidden>
+        <form class="ad-bloque ad-form" id="formClave">
+          <div class="ad-bloque-cab"><div><h2>Cambiar contraseña</h2><p>Mínimo 6 caracteres. Al cambiarla se cierran las demás sesiones abiertas.</p></div></div>
+          <div class="ad-grid">
+            <label class="ad-campo"><span>Contraseña actual</span><input name="actual" type="password" autocomplete="current-password" required></label>
+            <label class="ad-campo"><span>Nueva contraseña</span><input name="nueva" type="password" autocomplete="new-password" minlength="6" required></label>
+            <label class="ad-campo"><span>Repetir nueva contraseña</span><input name="repetir" type="password" autocomplete="new-password" minlength="6" required></label>
+          </div>
+          <button class="ad-btn ad-btn-primario" type="submit">Actualizar contraseña</button>
+        </form>
+
+        <div class="ad-bloque">
+          <div class="ad-bloque-cab">
+            <div><h2>Respaldos automáticos</h2><p>Cada vez que guardas se hace una copia de la versión anterior (se conservan las últimas 30). Puedes volver a cualquiera.</p></div>
+            <button class="ad-btn" id="btnRecargarResp">Actualizar lista</button>
+          </div>
+          <ul class="ad-respaldos" id="listaRespaldos"></ul>
+        </div>
+
+        <div class="ad-bloque">
+          <div class="ad-bloque-cab">
+            <div><h2>Exportar e importar</h2><p>Descarga todo el catálogo en un archivo, o carga uno exportado antes. Al importar, revisa y luego guarda.</p></div>
+          </div>
+          <div class="ad-fila">
+            <button class="ad-btn" id="btnExportar"><span data-ico="descargar"></span>Descargar catálogo (.json)</button>
+            <label class="ad-btn"><span data-ico="subir"></span>Importar archivo…<input type="file" id="inputImportar" accept="application/json,.json" hidden></label>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== EDITOR (panel lateral) ===================== -->
+  <div class="ad-fondo" id="fondo" hidden></div>
+  <aside class="ad-editor" id="editor" aria-hidden="true" role="dialog" aria-labelledby="editorTitulo">
+    <header class="ad-editor-cab">
+      <h2 id="editorTitulo">Editar</h2>
+      <button class="ad-btn ad-btn-icono" data-cerrar aria-label="Cerrar"><span data-ico="cerrar"></span></button>
+    </header>
+    <form class="ad-editor-cuerpo" id="formEditor" novalidate></form>
+    <footer class="ad-editor-pie">
+      <button class="ad-btn ad-btn-peligro" id="btnEliminarEditor" type="button"><span data-ico="basura"></span>Eliminar</button>
+      <span class="ad-espacio"></span>
+      <button class="ad-btn" data-cerrar type="button">Cancelar</button>
+      <button class="ad-btn ad-btn-primario" id="btnAplicar" type="button">Aplicar</button>
+    </footer>
+  </aside>
+
+  <!-- ===================== DIÁLOGO ===================== -->
+  <dialog class="ad-dialogo" id="dialogo">
+    <form method="dialog" id="formDialogo">
+      <h3 id="dialogoTitulo"></h3>
+      <div id="dialogoCuerpo"></div>
+      <div class="ad-dialogo-pie">
+        <button class="ad-btn" value="no">Cancelar</button>
+        <button class="ad-btn ad-btn-primario" value="si" id="dialogoOk">Aceptar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="ad-avisos" id="avisos" aria-live="polite"></div>
+
+  <script src="js/productos.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

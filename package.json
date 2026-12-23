@@ -1,0 +1,12 @@
+{
+  "name": "distrimax",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Avícola DistriMax · sitio web, catálogo online y panel de administración",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "crear-admin": "node server.js --crear-admin"
+  },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo online · Avícola DistriMax</title>
+  <meta name="description" content="Catálogo online de Avícola DistriMax, Tucumán. Pollo entero, trozados, huevos, pan rallado y congelados por mayor y por menor. Arma tu pedido y envíalo por WhatsApp.">
+  <meta name="theme-color" content="#20201E">
+  <link rel="icon" href="img/logo-gallo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="pagina-catalogo">
+
+  <!-- ===================== CABECERA ===================== -->
+  <div class="cabecera solida" id="cabecera">
+    <div class="topbar">
+      <div class="contenedor">
+        <div class="topbar-izq">
+          <span data-icono="camion">Envíos a <strong><span data-zonas="corto"></span></strong></span>
+          <span data-icono="etiqueta"><strong>Sin pedido mínimo</strong></span>
+        </div>
+        <div class="topbar-der">
+          <a data-ig data-icono="instagram">Instagram</a>
+          <a data-fb data-icono="facebook">Facebook</a>
+          <a data-icono="telefono" data-tel><span data-conf="telefono"></span></a>
+        </div>
+      </div>
+    </div>
+    <header class="header">
+      <div class="contenedor">
+        <a href="index.html" class="logo" data-logo aria-label="Avícola DistriMax, ir al inicio"></a>
+        <nav class="nav" id="nav" aria-label="Principal">
+          <a href="index.html">Inicio</a>
+          <div class="nav-desplegable">
+            <button type="button" data-icono-fin="abajo">Productos</button>
+            <div class="mega" id="mega"></div>
+          </div>
+          <a href="index.html#envios">Envíos</a>
+          <a href="index.html#sucursales">Sucursales</a>
+          <a href="index.html#empresa">Nosotros</a>
+          <a href="index.html#contacto">Contacto</a>
+        </nav>
+        <div class="header-acciones">
+          <button class="btn-icono" data-abrir-buscador data-icono="buscar" aria-label="Buscar productos"></button>
+          <button class="btn-pedido" data-abrir-carrito data-icono="bolsa" aria-label="Ver mi pedido">
+            <span class="texto">Mi pedido</span><span class="contador vacio" data-contador>0</span>
+          </button>
+          <button class="btn-icono menu-toggle" data-icono="menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"></button>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main>
+    <!-- ===================== ENCABEZADO DE PÁGINA ===================== -->
+    <section class="pagina-cabecera">
+      <div class="contenedor">
+        <nav class="migas" aria-label="Ruta">
+          <a href="index.html">Inicio</a><span data-icono="der"></span>
+          <a href="catalogo.html">Catálogo</a><span data-icono="der" id="migaSep" hidden></span>
+          <span id="migaCat"></span>
+        </nav>
+        <h1 id="tituloCatalogo">Catálogo online</h1>
+        <p id="bajadaCatalogo"></p>
+        <div class="pagina-datos">
+          <span data-icono="paquete">Por mayor y por menor</span>
+          <span data-icono="etiqueta">Sin pedido mínimo</span>
+          <span data-icono="frio">Cadena de frío</span>
+          <span data-icono="camion">Envío o retiro en sucursal</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CATÁLOGO ===================== -->
+    <div class="contenedor catalogo">
+      <aside class="filtros" id="filtros" aria-label="Filtros">
+        <div class="filtros-cabecera">
+          <h2>Filtros</h2>
+          <button class="btn-icono" data-cerrar-filtros data-icono="cerrar" aria-label="Cerrar filtros"></button>
+        </div>
+        <div class="filtro-bloque">
+          <h3>Categorías</h3>
+          <div class="lista-cats" id="listaCats"></div>
+        </div>
+        <div class="filtro-bloque">
+          <h3>Mostrar</h3>
+          <label class="check"><input type="checkbox" data-flag="mayorista"> Por mayor <span class="cant" data-cant="mayorista"></span></label>
+          <label class="check"><input type="checkbox" data-flag="minorista"> Por menor <span class="cant" data-cant="minorista"></span></label>
+          <label class="check"><input type="checkbox" data-flag="fresco"> Frescos <span class="cant" data-cant="fresco"></span></label>
+          <label class="check"><input type="checkbox" data-flag="congelado"> Congelados <span class="cant" data-cant="congelado"></span></label>
+          <label class="check"><input type="checkbox" data-flag="oferta"> En oferta <span class="cant" data-cant="oferta"></span></label>
+        </div>
+        <div class="filtro-bloque" id="bloqueMarcas" hidden>
+          <h3>Marcas</h3>
+          <div id="listaMarcas"></div>
+        </div>
+        <div class="ayuda-card">
+          <h4>¿Necesitas otra cantidad?</h4>
+          <p>Consúltanos por pedidos especiales, cortes o volúmenes grandes.</p>
+          <a data-wsp="¡Hola DistriMax! Quisiera consultar por un pedido especial." class="btn btn-whatsapp" data-wsp-icono>Consultar</a>
+        </div>
+      </aside>
+
+      <section aria-label="Productos">
+        <div class="barra">
+          <button class="btn-filtros" data-abrir-filtros data-icono="filtros">Filtros</button>
+          <div class="campo-buscar">
+            <span data-icono="buscar"></span>
+            <input type="search" id="buscar" placeholder="Buscar por nombre, código o categoría…" aria-label="Buscar productos" autocomplete="off">
+            <kbd>/</kbd>
+          </div>
+          <div class="select">
+            <select id="orden" aria-label="Ordenar productos">
+              <option value="relevancia">Más relevantes</option>
+              <option value="nombre">Nombre: A a Z</option>
+              <option value="precio-asc">Precio: menor a mayor</option>
+              <option value="precio-desc">Precio: mayor a menor</option>
+            </select>
+            <span data-icono="abajo"></span>
+          </div>
+          <div class="vistas" role="group" aria-label="Vista">
+            <button class="activo" data-vista-modo="grilla" data-icono="grilla" aria-label="Ver en grilla"></button>
+            <button data-vista-modo="lista" data-icono="lista" aria-label="Ver en lista"></button>
+          </div>
+        </div>
+
+        <div class="resultado">
+          <p id="resultadoTexto"></p>
+          <div class="activos" id="activos"></div>
+        </div>
+
+        <div class="grilla" id="grilla"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/productos.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/catalogo.js"></script>
+</body>
+</html>

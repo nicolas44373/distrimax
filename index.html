@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avícola DistriMax · Distribuidora avícola en Tucumán</title>
+  <meta name="description" content="Avícola DistriMax: distribuidora avícola en Tucumán. Pollo entero, trozados, huevos, pan rallado y congelados por mayor y por menor. Envíos a <span data-zonas></span>.">
+  <meta name="theme-color" content="#20201E">
+  <meta property="og:title" content="Avícola DistriMax · Distribuidora avícola en Tucumán">
+  <meta property="og:description" content="Pollo fresco, trozados, huevos y congelados. Por mayor y por menor, con envíos en el Gran Tucumán.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="img/logo-distrimax.jpg">
+  <link rel="icon" href="img/logo-gallo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="img/hero-pollo.jpg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="inicio">
+
+  <!-- ===================== CABECERA ===================== -->
+  <div class="cabecera" id="cabecera">
+    <div class="topbar">
+      <div class="contenedor">
+        <div class="topbar-izq">
+          <span data-icono="camion">Envíos a <strong><span data-zonas="corto"></span></strong></span>
+          <span data-icono="etiqueta"><strong>Sin pedido mínimo</strong></span>
+        </div>
+        <div class="topbar-der">
+          <a data-ig data-icono="instagram">Instagram</a>
+          <a data-fb data-icono="facebook">Facebook</a>
+          <a data-icono="telefono" data-tel><span data-conf="telefono"></span></a>
+        </div>
+      </div>
+    </div>
+    <header class="header">
+      <div class="contenedor">
+        <a href="index.html" class="logo" data-logo aria-label="Avícola DistriMax, ir al inicio"></a>
+        <nav class="nav" id="nav" aria-label="Principal">
+          <a href="#inicio" class="activo">Inicio</a>
+          <div class="nav-desplegable">
+            <button type="button" data-icono-fin="abajo">Productos</button>
+            <div class="mega" id="mega"></div>
+          </div>
+          <a href="#envios">Envíos</a>
+          <a href="#sucursales">Sucursales</a>
+          <a href="#empresa">Nosotros</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+        <div class="header-acciones">
+          <button class="btn-icono" data-abrir-buscador data-icono="buscar" aria-label="Buscar productos"></button>
+          <button class="btn-pedido" data-abrir-carrito data-icono="bolsa" aria-label="Ver mi pedido">
+            <span class="texto">Mi pedido</span><span class="contador vacio" data-contador>0</span>
+          </button>
+          <button class="btn-icono menu-toggle" data-icono="menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"></button>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main>
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" id="inicio" aria-roledescription="carrusel" aria-label="Destacados">
+      <div class="slide activo" data-titulo="Pollo fresco">
+        <img class="slide-img espejo" src="img/hero-pollo.jpg" alt="">
+        <div class="contenedor slide-contenido">
+          <span class="eyebrow-hero"><b>TUCUMÁN</b> Distribuidora avícola</span>
+          <h1>Pollo fresco y de calidad, <span>directo a tu mesa y a tu negocio</span></h1>
+          <p class="bajada">Pollo entero, trozados, huevos, pan rallado y congelados. Vendemos por mayor y por menor, con cadena de frío garantizada.</p>
+          <div class="hero-botones">
+            <a href="catalogo.html" class="btn btn-primario" data-icono-fin="flecha">Ver productos y precios</a>
+            <a data-wsp class="btn btn-contorno-claro" data-wsp-icono>Pedir por WhatsApp</a>
+          </div>
+        </div>
+      </div>
+      <div class="slide" data-titulo="Envíos">
+        <img class="slide-img" src="img/hero-ruta.jpg" alt="" loading="lazy">
+        <div class="contenedor slide-contenido">
+          <span class="eyebrow-hero"><b>ENVÍOS</b> Reparto propio</span>
+          <h2 class="titulo-hero">Llevamos tu pedido a <span>todo el Gran Tucumán</span></h2>
+          <p class="bajada">Repartimos en <span data-zonas></span>. Sin pedido mínimo.</p>
+          <div class="hero-botones">
+            <a href="#envios" class="btn btn-primario" data-icono-fin="flecha">Ver zonas de envío</a>
+            <a href="#sucursales" class="btn btn-contorno-claro">Nuestras sucursales</a>
+          </div>
+        </div>
+      </div>
+      <div class="slide" data-titulo="Por mayor y menor">
+        <img class="slide-img" src="img/hero-huevos.jpg" alt="" loading="lazy">
+        <div class="contenedor slide-contenido">
+          <span class="eyebrow-hero"><b>MAYOR Y MENOR</b> Por cajón, caja o maple</span>
+          <h2 class="titulo-hero">Para tu pollería, tu rotisería <span>o para tu casa</span></h2>
+          <p class="bajada">Precios por cajón y por caja para comercios, y huevos por maple y pan rallado en bolsa para el consumo familiar.</p>
+          <div class="hero-botones">
+            <a href="catalogo.html" class="btn btn-primario" data-icono-fin="flecha">Armar mi pedido</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-controles">
+        <div class="contenedor">
+          <div class="hero-contador"><b id="slideActual">01</b> / <span id="slideTotal">03</span></div>
+          <div class="hero-tabs" id="heroTabs"></div>
+          <div class="hero-flechas">
+            <button data-slide="-1" data-icono="izq" aria-label="Anterior"></button>
+            <button data-slide="1" data-icono="der" aria-label="Siguiente"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== BENEFICIOS ===================== -->
+    <section class="franja" aria-label="Beneficios">
+      <div class="contenedor">
+        <div class="franja-caja revelar">
+          <div class="franja-item"><span class="franja-icono" data-icono="frio"></span><div><h3>Cadena de frío</h3><p>Productos frescos y congelados siempre a la temperatura correcta.</p></div></div>
+          <div class="franja-item"><span class="franja-icono" data-icono="camion"></span><div><h3>Envíos a domicilio</h3><p><span data-zonas="corto"></span>.</p></div></div>
+          <div class="franja-item"><span class="franja-icono" data-icono="etiqueta"></span><div><h3>Por mayor y menor</h3><p>Por cajón, caja o maple. Sin pedido mínimo.</p></div></div>
+          <div class="franja-item"><span class="franja-icono" data-icono="tienda"></span><div><h3>2 sucursales</h3><p>San Andrés y San Miguel de Tucumán.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CATEGORÍAS ===================== -->
+    <section class="seccion" id="categorias">
+      <div class="contenedor">
+        <div class="encabezado revelar">
+          <div class="encabezado-texto">
+            <span class="eyebrow">Nuestros productos</span>
+            <h2 class="titulo">Todo en pollo, <span>en un solo lugar</span></h2>
+          </div>
+          <a href="catalogo.html" class="enlace-flecha" data-icono-fin="flecha">Ver catálogo completo</a>
+        </div>
+        <div class="categorias-grid" id="categoriasGrid">
+          <a href="catalogo.html" class="categoria-card grande revelar">
+            <img class="fondo" src="img/congelados.jpg" alt="" loading="lazy">
+            <span class="num">CATÁLOGO ONLINE</span>
+            <h3>Elige, arma tu pedido y recíbelo en tu puerta</h3>
+            <p>Precios por cajón, caja y maple, actualizados y listos para pedir.</p>
+            <span class="ver" data-icono="flecha"></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DESTACADOS ===================== -->
+    <section class="seccion seccion-gris" id="destacados">
+      <div class="contenedor">
+        <div class="encabezado revelar">
+          <div class="encabezado-texto">
+            <span class="eyebrow">Lo más pedido</span>
+            <h2 class="titulo">Productos <span>destacados</span></h2>
+          </div>
+          <div class="tabs" role="tablist" id="tabsDestacados">
+            <button class="tab activo" data-filtro="destacado" role="tab">Destacados</button>
+            <button class="tab" data-filtro="mayorista" role="tab">Por mayor</button>
+            <button class="tab" data-filtro="minorista" role="tab">Por menor</button>
+            <button class="tab" data-filtro="oferta" role="tab">Ofertas</button>
+          </div>
+        </div>
+        <div class="carrusel-marco revelar">
+          <div class="carrusel" id="carrusel"></div>
+          <div class="carrusel-pie">
+            <div class="carrusel-barra"><span id="carruselBarra"></span></div>
+            <div class="carrusel-nav">
+              <a href="catalogo.html" class="enlace-flecha" data-icono-fin="flecha">Ver todos</a>
+              <button data-carrusel="-1" data-icono="izq" aria-label="Anterior"></button>
+              <button data-carrusel="1" data-icono="der" aria-label="Siguiente"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MARQUESINA ===================== -->
+    <div class="marquesina" aria-label="A quiénes abastecemos">
+      <div class="marquesina-pista" id="marquesina">
+        <span>Pollerías</span><span>Carnicerías</span><span>Rotiserías</span><span>Almacenes</span>
+        <span>Restaurantes</span><span>Comedores</span><span>Autoservicios</span><span>Familias</span>
+      </div>
+    </div>
+
+    <!-- ===================== ENVÍOS ===================== -->
+    <section class="seccion" id="envios">
+      <div class="contenedor envios">
+        <div class="envios-foto revelar">
+          <img src="img/empresa-entrega.jpg" alt="Entrega de pedido a un cliente" loading="lazy">
+          <div class="sello"><span data-icono="camion"></span><div><strong>Reparto propio</strong><span>con cadena de frío</span></div></div>
+        </div>
+        <div class="revelar" style="--d:.1s">
+          <span class="eyebrow">Envíos a domicilio</span>
+          <h2 class="titulo">Llevamos tu pedido <span>a donde estés</span></h2>
+          <p class="subtitulo">Hacemos envíos a comercios y a domicilios particulares en estas zonas. Arma tu pedido online y coordinamos la entrega por WhatsApp.</p>
+          <div class="zonas" id="zonas"></div>
+          <p class="envios-nota">¿Estás en otra localidad? <a data-wsp="¡Hola DistriMax! ¿Hacen envíos a mi zona?">Consúltanos por WhatsApp</a> y vemos cómo llegar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CÓMO COMPRAR ===================== -->
+    <section class="seccion pasos-seccion" id="como-comprar">
+      <div class="contenedor">
+        <div class="encabezado centrado revelar">
+          <span class="eyebrow">Cómo comprar</span>
+          <h2 class="titulo">Tu pedido en <span>4 simples pasos</span></h2>
+          <p class="subtitulo">Sin registros ni contraseñas. Arma tu pedido desde el celular y nosotros nos encargamos del resto.</p>
+        </div>
+        <div class="pasos">
+          <article class="paso revelar"><span class="paso-icono" data-icono="buscar"></span><h3>Elige tus productos</h3><p>Pollo entero, trozados, huevos, pan rallado o congelados, por cajón, caja o maple.</p></article>
+          <article class="paso revelar" style="--d:.08s"><span class="paso-icono" data-icono="bolsa"></span><h3>Arma tu pedido</h3><p>Indica las cantidades y revisa el total estimado en tu carrito.</p></article>
+          <article class="paso revelar" style="--d:.16s"><span class="paso-icono" data-icono="chat"></span><h3>Envíalo por WhatsApp</h3><p>Elige envío a domicilio o retiro en sucursal y nos llega al instante.</p></article>
+          <article class="paso revelar" style="--d:.24s"><span class="paso-icono" data-icono="camion"></span><h3>Recibe o retira</h3><p>Confirmamos peso final y horario, y te lo llevamos o lo retiras.</p></article>
+        </div>
+        <div class="pasos-cta revelar">
+          <a href="catalogo.html" class="btn btn-primario" data-icono-fin="flecha">Empezar mi pedido</a>
+          <a data-wsp class="btn btn-contorno-claro" data-wsp-icono>Hablar por WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SUCURSALES ===================== -->
+    <section class="seccion seccion-gris" id="sucursales">
+      <div class="contenedor">
+        <div class="encabezado revelar">
+          <div class="encabezado-texto">
+            <span class="eyebrow">Sucursales</span>
+            <h2 class="titulo">Visítanos en <span>nuestras 2 sucursales</span></h2>
+            <p class="subtitulo">Atención al público, venta por mayor y por menor y retiro de pedidos.</p>
+          </div>
+        </div>
+        <div class="sucursales" id="listaSucursales"></div>
+      </div>
+    </section>
+
+    <!-- ===================== NOSOTROS ===================== -->
+    <section class="seccion" id="empresa">
+      <div class="contenedor empresa">
+        <div class="collage revelar">
+          <img class="collage-principal" src="img/empresa-gallina.jpg" alt="Gallinas de granja" loading="lazy">
+          <img class="collage-secundaria" src="img/filet.jpg" alt="Filet de pechuga a la plancha" loading="lazy">
+          <div class="sello"><img src="img/logo-gallo.png" alt="" width="44" height="44"><span>Avícola<br><strong style="font-size:1.1rem">DistriMax</strong></span></div>
+        </div>
+        <div class="empresa-texto revelar" style="--d:.1s">
+          <span class="eyebrow">Quiénes somos</span>
+          <h2 class="titulo">Una distribuidora avícola <span>tucumana</span></h2>
+          <p class="subtitulo">En Avícola DistriMax abastecemos a pollerías, carnicerías, rotiserías, comercios y familias de Tucumán con productos avícolas frescos y congelados. Trabajamos con cadena de frío, precios competitivos y una atención cercana desde nuestras dos sucursales.</p>
+          <ul class="checklist">
+            <li data-icono="check">Pollo entero y trozados frescos todos los días</li>
+            <li data-icono="check">Venta por mayor (cajón y caja) y por menor (maple y bolsa)</li>
+            <li data-icono="check">Envíos propios en el Gran Tucumán, sin pedido mínimo</li>
+            <li data-icono="check">Atención personalizada por WhatsApp y en sucursal</li>
+          </ul>
+          <div class="cifras">
+            <div class="cifra"><strong data-contar="2">0</strong><span>Sucursales</span></div>
+            <div class="cifra"><strong data-contar="4">0</strong><span>Zonas de envío</span></div>
+            <div class="cifra"><strong data-contar="5">0</strong><span>Líneas de productos</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CLIENTES MAYORISTAS ===================== -->
+    <section class="seccion clientes" id="clientes">
+      <img src="img/banner-presas.jpg" alt="" loading="lazy">
+      <div class="contenedor clientes-grid">
+        <div class="revelar">
+          <span class="eyebrow">Clientes mayoristas</span>
+          <h2 class="titulo">¿Tienes una pollería, carnicería o rotisería? <span>Trabajemos juntos</span></h2>
+          <p class="subtitulo">Completa el formulario y te contactamos para enviarte la lista de precios mayorista y coordinar tus entregas.</p>
+          <ul class="checklist">
+            <li data-icono="check">Precios especiales por cajón y por caja</li>
+            <li data-icono="check">Entregas programadas en tu comercio</li>
+            <li data-icono="check">Cuenta corriente para clientes frecuentes</li>
+            <li data-icono="check">Atención directa por WhatsApp</li>
+          </ul>
+        </div>
+        <div class="form-card revelar" style="--d:.1s">
+          <h3>Quiero ser cliente mayorista</h3>
+          <p>Te respondemos a la brevedad.</p>
+          <form class="form" id="formAlta">
+            <label>Nombre y apellido<input name="nombre" required autocomplete="name"></label>
+            <label>Nombre del comercio<input name="comercio" required autocomplete="organization"></label>
+            <div class="dos">
+              <label>Teléfono<input name="telefono" type="tel" required autocomplete="tel"></label>
+              <label>Localidad
+                <select name="localidad" id="altaLocalidad"></select>
+              </label>
+            </div>
+            <label>Rubro
+              <select name="rubro">
+                <option>Pollería</option><option>Carnicería</option><option>Rotisería</option>
+                <option>Almacén / Autoservicio</option><option>Restaurante / Gastronomía</option><option>Otro</option>
+              </select>
+            </label>
+            <button class="btn btn-oscuro btn-bloque" type="submit" data-icono-fin="enviar">Enviar solicitud</button>
+            <p class="form-legal">Al enviar se abrirá WhatsApp con tus datos para confirmar.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== FAQ + CONTACTO ===================== -->
+    <section class="seccion" id="contacto">
+      <div class="contenedor faq-grid">
+        <div id="preguntas">
+          <div class="encabezado revelar" style="margin-bottom:2rem">
+            <div class="encabezado-texto">
+              <span class="eyebrow">Preguntas frecuentes</span>
+              <h2 class="titulo">Resolvemos tus <span>dudas</span></h2>
+            </div>
+          </div>
+          <div class="faq revelar">
+            <details open>
+              <summary>¿Hay pedido mínimo? <span data-icono="mas"></span></summary>
+              <p>No. Puedes pedir desde un maple de huevos hasta varios cajones de pollo. Vendemos por mayor y por menor.</p>
+            </details>
+            <details>
+              <summary>¿A qué zonas hacen envíos? <span data-icono="mas"></span></summary>
+              <p>Hacemos envíos a <span data-zonas></span>. Si estás en otra localidad, consúltanos por WhatsApp.</p>
+            </details>
+            <details>
+              <summary>¿El peso de los cajones es exacto? <span data-icono="mas"></span></summary>
+              <p>Los cajones y cajas tienen un peso aproximado. Al preparar tu pedido te confirmamos el importe final por WhatsApp antes de la entrega.</p>
+            </details>
+            <details>
+              <summary>¿Puedo retirar en una sucursal? <span data-icono="mas"></span></summary>
+              <p>Sí. Al finalizar el pedido elige “Retiro en sucursal”: San Andrés (Ruta 306, km 6) o San Miguel de Tucumán (Av. Juan B. Justo 1111).</p>
+            </details>
+            <details>
+              <summary>¿Qué medios de pago aceptan? <span data-icono="mas"></span></summary>
+              <p>Efectivo, transferencia bancaria y Mercado Pago. Los clientes mayoristas frecuentes pueden solicitar cuenta corriente.</p>
+            </details>
+          </div>
+        </div>
+
+        <aside class="revelar" style="--d:.1s">
+          <div class="encabezado" style="margin-bottom:2rem">
+            <div class="encabezado-texto">
+              <span class="eyebrow">Contacto</span>
+              <h2 class="titulo">Hablemos</h2>
+            </div>
+          </div>
+          <div class="contacto-tarjetas">
+            <a class="contacto-tarjeta wsp" data-wsp data-wsp-icono><div><small>WhatsApp</small><strong>Escríbenos y haz tu pedido</strong></div></a>
+            <a class="contacto-tarjeta" data-tel data-icono="telefono"><div><small>Teléfono</small><strong data-conf="telefono"></strong></div></a>
+            <a class="contacto-tarjeta" href="#sucursales" data-icono="ubicacion"><div><small>Sucursales</small><strong>San Andrés · San Miguel de Tucumán</strong></div></a>
+            <div class="contacto-tarjeta" data-icono="reloj"><div><small>Horario de atención</small><strong data-conf="horario"></strong></div></div>
+          </div>
+          <div class="redes-grandes">
+            <a data-ig data-icono="instagram">Instagram</a>
+            <a data-fb data-icono="facebook">Facebook</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/productos.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/inicio.js"></script>
+</body>
+</html>

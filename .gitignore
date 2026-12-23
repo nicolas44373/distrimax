@@ -1,0 +1,5 @@
+# Acceso al panel (contiene el hash de la contraseña)
+data/admin.json
+# Respaldos automáticos del catálogo
+data/respaldos/
+node_modules/
