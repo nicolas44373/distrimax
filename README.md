@@ -76,6 +76,15 @@ y se abre WhatsApp con el detalle completo listo para enviar.
 Como el panel necesita el servidor, se publica en un hosting con Node.js (por ejemplo Render, Railway, Fly.io o un VPS)
 con disco persistente para la carpeta `data/` e `img/subidas/`. Sin el panel, el sitio también funciona como estático.
 
+## Publicar con el panel en Render (gratis)
+
+1. https://render.com → New → Web Service → conectar el repositorio `distrimax`.
+2. Runtime: Node · Build command: (vacío) · Start command: `node server.js` · Plan: Free.
+3. Environment: `ADMIN_USUARIO`, `ADMIN_CLAVE` y `COOKIE_SECURE=1`.
+
+En el plan gratis el disco no es permanente: los cambios hechos en el panel se pierden cuando el servicio se reinicia.
+Para uso real, agregar un disco persistente o bajar el catálogo con “Exportar” y subirlo al repositorio.
+
 ## Créditos de fotografías (de referencia, reemplazables por fotos propias)
 
 - Unsplash (licencia Unsplash, uso libre): portada, huevos, congelados, gallinas, entrega, sucursales.

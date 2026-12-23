@@ -61,6 +61,13 @@ if (process.argv[2] === "--crear-admin") {
   process.exit(0);
 }
 
+// En un hosting (Render, Railway…) el acceso se define con variables de entorno,
+// así la contraseña nunca queda publicada en el repositorio.
+if (!fs.existsSync(ADMIN) && process.env.ADMIN_CLAVE) {
+  guardarAdmin(process.env.ADMIN_USUARIO || "admin", process.env.ADMIN_CLAVE);
+  console.log("Acceso al panel tomado de las variables de entorno.");
+}
+
 if (!fs.existsSync(ADMIN)) {
   const clave = crypto.randomBytes(9).toString("base64url");
   guardarAdmin("admin", clave);
