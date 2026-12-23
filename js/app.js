@@ -610,6 +610,7 @@ function cerrarTodo() {
 }
 function cerrarNav() {
   $(".nav")?.classList.remove("abierto");
+  $(".nav-desplegable")?.classList.remove("abierto");
   const b = $(".menu-toggle");
   if (b) { b.setAttribute("aria-expanded", "false"); b.innerHTML = icono("menu"); }
 }
