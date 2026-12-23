@@ -76,7 +76,19 @@ y se abre WhatsApp con el detalle completo listo para enviar.
 Como el panel necesita el servidor, se publica en un hosting con Node.js (por ejemplo Render, Railway, Fly.io o un VPS)
 con disco persistente para la carpeta `data/` e `img/subidas/`. Sin el panel, el sitio también funciona como estático.
 
-## Publicar con el panel en Render (gratis)
+## Publicar en GitHub Pages (con panel)
+
+1. Repositorio → Settings → Pages → Branch `main` / `(root)` → Save.
+2. Sitio: https://USUARIO.github.io/distrimax/ · Panel: https://USUARIO.github.io/distrimax/admin.html
+3. La primera vez el panel pide un **token de GitHub** (fine-grained, solo el repo `distrimax`, permiso
+   *Contents: Read and write*) y una contraseña. El token se guarda **cifrado** (AES-GCM, clave derivada con PBKDF2)
+   en `data/acceso.json`. Después se entra solo con usuario y contraseña, desde cualquier dispositivo.
+4. Cada “Guardar cambios” hace un commit; el sitio se actualiza en 1–2 minutos. Los respaldos son el historial de git.
+
+Usar una contraseña larga: `data/acceso.json` es público y una contraseña corta podría adivinarse por fuerza bruta.
+En el peor caso, alguien podría modificar el repositorio (se revierte con git y revocando el token en GitHub).
+
+## Publicar con el panel en Render (alternativa)
 
 1. https://render.com → New → Web Service → conectar el repositorio `distrimax`.
 2. Runtime: Node · Build command: (vacío) · Start command: `node server.js` · Plan: Free.

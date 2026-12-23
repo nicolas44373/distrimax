@@ -299,3 +299,8 @@ body.admin { background: #F4F1EC; min-height: 100vh; font-size: 15px; }
   .ad-bloque { padding: 18px; }
   #btnGuardar { padding: 0 .8rem; }
 }
+
+/* ---------- Configuración inicial (GitHub) ---------- */
+.ad-config { width: min(560px, 100%); }
+.ad-pasos { display: grid; gap: 6px; padding: 14px 14px 14px 34px; background: #FBF7F2; border: 1px solid #F0E6DA; border-radius: 12px; font-size: .88rem; color: var(--navy-2); }
+.ad-pasos a { color: var(--azul); font-weight: 600; text-decoration: underline; }

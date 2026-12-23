@@ -29,7 +29,39 @@
       </label>
       <p class="ad-error" id="errorLogin" role="alert"></p>
       <button class="ad-btn ad-btn-primario ad-btn-ancho" type="submit">Ingresar</button>
-      <a class="ad-volver" href="/">← Volver al sitio</a>
+      <a class="ad-volver" href="#" id="linkConfigurar" hidden>Configurar el acceso (primera vez)</a>
+      <a class="ad-volver" href="./">← Volver al sitio</a>
+    </form>
+  </main>
+
+  <!-- ===================== CONFIGURACIÓN (sitio en GitHub Pages) ===================== -->
+  <main class="ad-login" id="pantallaConfigurar" hidden>
+    <form class="ad-login-card ad-config" id="formConfigurar" autocomplete="off">
+      <div class="ad-login-logo" data-logo></div>
+      <h1>Configurar el panel</h1>
+      <p>El sitio está publicado en GitHub, así que los cambios se guardan directamente en tu repositorio. Se hace <b>una sola vez</b>.</p>
+      <ol class="ad-pasos">
+        <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Nuevo token</a> (con tu cuenta).</li>
+        <li>Nombre: <b>panel distrimax</b> · Vencimiento: el que prefieras.</li>
+        <li>Repository access: <b>Only select repositories</b> → <b>distrimax</b>.</li>
+        <li>Permissions → Repository → <b>Contents: Read and write</b>.</li>
+        <li>Toca <b>Generate token</b>, cópialo y pégalo abajo.</li>
+      </ol>
+      <label class="ad-campo"><span>Token de GitHub</span><input name="token" required placeholder="github_pat_…" spellcheck="false"></label>
+      <div class="ad-grid">
+        <label class="ad-campo"><span>Usuario de GitHub</span><input name="owner" required spellcheck="false"></label>
+        <label class="ad-campo"><span>Repositorio</span><input name="repo" required spellcheck="false"></label>
+      </div>
+      <input type="hidden" name="rama" value="main">
+      <p>Elige el usuario y la contraseña para entrar al panel. El token queda guardado <b>cifrado</b> con esa contraseña.</p>
+      <label class="ad-campo"><span>Usuario del panel</span><input name="usuario" required value="admin"></label>
+      <div class="ad-grid">
+        <label class="ad-campo"><span>Contraseña</span><input name="clave" type="password" minlength="6" required autocomplete="new-password"></label>
+        <label class="ad-campo"><span>Repetir</span><input name="repetir" type="password" minlength="6" required autocomplete="new-password"></label>
+      </div>
+      <p class="ad-error" id="errorConfigurar" role="alert"></p>
+      <button class="ad-btn ad-btn-primario ad-btn-ancho" type="submit">Guardar y entrar</button>
+      <a class="ad-volver" href="#" id="volverLogin">← Volver al ingreso</a>
     </form>
   </main>
 
@@ -47,7 +79,7 @@
   <!-- ===================== PANEL ===================== -->
   <div class="ad-app" id="pantallaPanel" hidden>
     <aside class="ad-lateral" id="lateral">
-      <a class="ad-marca" href="/" target="_blank" rel="noopener" data-logo></a>
+      <a class="ad-marca" href="./" target="_blank" rel="noopener" data-logo></a>
       <nav class="ad-menu" id="menu">
         <button data-tab="productos" class="activo"><span data-ico="paquete"></span>Productos <b id="cuentaProductos"></b></button>
         <button data-tab="categorias"><span data-ico="grilla"></span>Categorías</button>
@@ -56,8 +88,8 @@
         <button data-tab="seguridad"><span data-ico="escudo"></span>Seguridad y respaldos</button>
       </nav>
       <div class="ad-lateral-pie">
-        <a class="ad-link" href="/" target="_blank" rel="noopener"><span data-ico="ojo"></span>Ver sitio</a>
-        <a class="ad-link" href="/catalogo.html" target="_blank" rel="noopener"><span data-ico="etiqueta"></span>Ver catálogo</a>
+        <a class="ad-link" href="./" target="_blank" rel="noopener"><span data-ico="ojo"></span>Ver sitio</a>
+        <a class="ad-link" href="catalogo.html" target="_blank" rel="noopener"><span data-ico="etiqueta"></span>Ver catálogo</a>
         <button class="ad-link" id="btnSalir"><span data-ico="volver"></span>Cerrar sesión</button>
         <small id="usuarioActual"></small>
       </div>

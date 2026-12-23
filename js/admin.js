@@ -1,6 +1,7 @@
 /* =========================================================================
    AVÍCOLA DISTRIMAX · Panel de administración
-   Requiere el servidor (server.js). Reutiliza utilidades de app.js
+   Funciona con el servidor (server.js) o en GitHub Pages (guarda con commits).
+   Reutiliza utilidades de app.js
    ($, $$, esc, fmt, icono, visual, tarjetaProducto, aplicarDatos…).
    ========================================================================= */
 "use strict";
@@ -29,6 +30,159 @@
     if (!r.ok) throw new Error(d.error || `Error ${r.status}`);
     return d;
   }
+
+
+  /* =======================================================================
+     ALMACENAMIENTO: dos modos con la misma interfaz
+     - Servidor: server.js (uso local o hosting con Node)
+     - GitHub:   sitio en GitHub Pages; cada "Guardar" es un commit en el repo.
+                 El token de GitHub se guarda CIFRADO (AES-GCM + PBKDF2) con la
+                 contraseña del panel en data/acceso.json.
+     ======================================================================= */
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  const fechaLarga = (d) => new Date(d).toLocaleString("es-AR", { dateStyle: "full", timeStyle: "short" });
+  const vistasLocales = {}; // ruta de imagen recién subida -> dataURL (GitHub tarda ~1 min en publicarla)
+
+  const Servidor = {
+    modo: "servidor",
+    sesion: () => api("/api/sesion"),
+    login: (usuario, clave) => api("/api/login", "POST", { usuario, clave }),
+    logout: () => api("/api/logout", "POST", {}).catch(() => {}),
+    leer: () => api("/api/admin/catalogo"),
+    guardar: (d) => api("/api/admin/catalogo", "PUT", d).then((r) => r.catalogo),
+    subir: (nombre, datos) => api("/api/admin/imagen", "POST", { nombre, datos }).then((r) => r.ruta),
+    clave: (actual, nueva) => api("/api/admin/clave", "POST", { actual, nueva }),
+    respaldos: () => api("/api/admin/respaldos").then((r) => r.respaldos.map((f) => ({ id: f, fecha: fechaRespaldo(f) }))),
+    restaurar: (id) => api("/api/admin/restaurar", "POST", { archivo: id }).then((r) => r.catalogo),
+    avisoGuardado: "¡Listo! Los cambios ya se ven en el sitio.",
+  };
+
+  // --- Cifrado del token ---
+  const b64 = { de: (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), a: (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); } };
+  const textoAB64 = (t) => b64.a(new TextEncoder().encode(t));
+  const b64ATexto = (s) => new TextDecoder().decode(b64.de(s.replace(/\s/g, "")));
+  async function derivarClave(clave, sal, iter) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: sal, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function cifrarToken(token, clave) {
+    const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 600000;
+    const k = await derivarClave(clave, sal, iter);
+    const datos = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(token)));
+    return { iter, sal: b64.a(sal), iv: b64.a(iv), datos: b64.a(datos) };
+  }
+  async function descifrarToken(acceso, clave) {
+    const k = await derivarClave(clave, b64.de(acceso.sal), acceso.iter);
+    const t = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64.de(acceso.iv) }, k, b64.de(acceso.datos));
+    return new TextDecoder().decode(t);
+  }
+
+  const GitHub = {
+    modo: "github",
+    token: null, repo: null, sha: null,
+    async acceso() {
+      const r = await fetch("data/acceso.json", { cache: "no-store" });
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error("No se pudo leer la configuración del panel");
+      return r.json();
+    },
+    async sesion() {
+      const token = sessionStorage.getItem("dmx_token"), repo = JSON.parse(sessionStorage.getItem("dmx_repo") || "null");
+      if (!token || !repo) throw new Error("Sin sesión");
+      Object.assign(this, { token, repo });
+      return { usuario: repo.usuario };
+    },
+    async login(usuario, clave) {
+      const a = await this.acceso();
+      if (!a) throw Object.assign(new Error("El panel todavía no está configurado"), { configurar: true });
+      let token = null;
+      if (usuario === a.usuario) { try { token = await descifrarToken(a, clave); } catch { /* clave incorrecta */ } }
+      if (!token) { await espera(600); throw new Error("Usuario o contraseña incorrectos"); }
+      this.iniciar(token, a);
+      return { usuario: a.usuario };
+    },
+    iniciar(token, a) {
+      this.token = token;
+      this.repo = { usuario: a.usuario, owner: a.owner, repo: a.repo, rama: a.rama || "main" };
+      sessionStorage.setItem("dmx_token", token);
+      sessionStorage.setItem("dmx_repo", JSON.stringify(this.repo));
+    },
+    async logout() { sessionStorage.removeItem("dmx_token"); sessionStorage.removeItem("dmx_repo"); this.token = null; },
+    async gh(ruta, metodo = "GET", cuerpo) {
+      const r = await fetch(`https://api.github.com/repos/${this.repo.owner}/${this.repo.repo}${ruta}`, {
+        method: metodo, cache: "no-store",
+        headers: { Authorization: `Bearer ${this.token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+        body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401 && !sessionStorage.getItem("dmx_token")) throw new Error("GitHub rechazó el token: revisa que esté bien copiado y no haya vencido");
+      if (r.status === 401) { await this.logout(); mostrarLogin("La llave de GitHub venció o fue revocada. Configura una nueva."); throw new Error("Llave de GitHub inválida"); }
+      if (r.status === 409 || (r.status === 422 && /sha/i.test(d.message || ""))) throw new Error("El catálogo cambió desde otro lugar. Descarta y vuelve a intentar.");
+      if (r.status === 403 || r.status === 404) throw new Error("La llave de GitHub no tiene permiso para modificar el repositorio");
+      if (!r.ok) throw new Error(d.message || `GitHub respondió ${r.status}`);
+      return d;
+    },
+    async leerArchivo(ruta, ref) {
+      const d = await this.gh(`/contents/${ruta}?ref=${encodeURIComponent(ref || this.repo.rama)}`);
+      return { texto: b64ATexto(d.content), sha: d.sha };
+    },
+    async escribir(ruta, contenidoB64, mensaje, sha) {
+      const r = await this.gh(`/contents/${ruta}`, "PUT", { message: mensaje, content: contenidoB64, branch: this.repo.rama, ...(sha ? { sha } : {}) });
+      return r.content.sha;
+    },
+    async leer() {
+      const { texto, sha } = await this.leerArchivo("data/catalogo.json");
+      this.sha = sha;
+      return JSON.parse(texto);
+    },
+    async guardar(d) {
+      this.sha = await this.escribir("data/catalogo.json", textoAB64(JSON.stringify(d, null, 2) + "\n"), "Actualizo catálogo desde el panel", this.sha);
+      return d;
+    },
+    async subir(nombre, datos) {
+      const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(datos);
+      if (!m) throw new Error("Formato no permitido (usa JPG, PNG o WEBP)");
+      const base = slugify(nombre.replace(/\.[^.]+$/, "")) || "imagen";
+      const ruta = `img/subidas/${base}-${Date.now().toString(36)}.${m[1] === "jpeg" ? "jpg" : m[1]}`;
+      await this.escribir(ruta, m[2], `Subo imagen ${ruta}`);
+      vistasLocales[ruta] = datos;
+      return ruta;
+    },
+    async clave(actual, nueva) {
+      const { texto, sha } = await this.leerArchivo("data/acceso.json");
+      const a = JSON.parse(texto);
+      try { await descifrarToken(a, actual); } catch { throw new Error("La contraseña actual no es correcta"); }
+      const nuevo = { ...a, ...(await cifrarToken(this.token, nueva)) };
+      await this.escribir("data/acceso.json", textoAB64(JSON.stringify(nuevo, null, 2) + "\n"), "Cambio la contraseña del panel", sha);
+    },
+    async respaldos() {
+      const lista = await this.gh(`/commits?path=data/catalogo.json&sha=${encodeURIComponent(this.repo.rama)}&per_page=31`);
+      return lista.slice(1).map((c) => ({ id: c.sha, fecha: fechaLarga(c.commit.author.date) }));
+    },
+    async restaurar(id) {
+      const { texto } = await this.leerArchivo("data/catalogo.json", id);
+      await this.leer(); // sha actual
+      return this.guardar(JSON.parse(texto));
+    },
+    // Primera configuración: verifica la llave y guarda data/acceso.json cifrado
+    async configurar({ usuario, clave, token, owner, repo, rama }) {
+      this.token = token;
+      this.repo = { usuario, owner, repo, rama };
+      let sha;
+      try { sha = (await this.leerArchivo("data/acceso.json")).sha; } catch (e) { if (!/permiso/.test(e.message)) throw e; }
+      const acceso = { usuario, owner, repo, rama, ...(await cifrarToken(token, clave)) };
+      await this.escribir("data/acceso.json", textoAB64(JSON.stringify(acceso, null, 2) + "\n"), "Configuro el acceso al panel", sha);
+      this.iniciar(token, acceso);
+    },
+    avisoGuardado: "¡Guardado! El sitio se actualiza en 1 o 2 minutos.",
+  };
+
+  let Almacen = Servidor;
+  // Muestra las fotos recién subidas aunque GitHub todavía no las haya publicado
+  const fotosLocales = (raiz = document) => $$("img", raiz).forEach((img) => {
+    const v = vistasLocales[img.getAttribute("src")];
+    if (v) img.src = v;
+  });
 
   /* ---------- Estado ---------- */
   let datos = null;       // { config, categorias, productos } (mismos objetos que CONFIG, CATEGORIAS, PRODUCTOS)
@@ -138,8 +292,7 @@
   async function subirImagen(archivo) {
     if (!/^image\/(jpeg|png|webp)$/.test(archivo.type)) throw new Error("Usa una imagen JPG, PNG o WEBP");
     const datosImg = await optimizar(archivo);
-    const r = await api("/api/admin/imagen", "POST", { nombre: archivo.name, datos: datosImg });
-    return r.ruta;
+    return Almacen.subir(archivo.name, datosImg);
   }
 
   /* ---------- Editor lateral genérico ---------- */
@@ -221,6 +374,7 @@
     const lista = productosFiltrados();
     $("#tablaProductos tbody").innerHTML = lista.map(filaProducto).join("");
     $("#vacioProductos").hidden = lista.length > 0;
+    fotosLocales($("#tablaProductos"));
     const ocultos = PRODUCTOS.filter((p) => p.activo === false).length;
     $("#cuentaProductos").textContent = PRODUCTOS.length;
     $("#cuentaProductos").title = ocultos ? `${ocultos} ocultos` : "";
@@ -327,6 +481,7 @@
       alCambiar(form) {
         const p = productoDesdeForm(form, original);
         $("#vistaPrevia").innerHTML = tarjetaProducto({ ...p, nombre: p.nombre || "Nombre del producto" });
+        fotosLocales($("#vistaPrevia"));
       },
       aplicar(form) {
         const p = productoDesdeForm(form, original);
@@ -569,10 +724,10 @@
   async function renderRespaldos() {
     const ul = $("#listaRespaldos");
     try {
-      const { respaldos } = await api("/api/admin/respaldos");
+      const respaldos = await Almacen.respaldos();
       ul.innerHTML = respaldos.map((r) => `
-        <li><span>${icono("reloj")}<b>${esc(fechaRespaldo(r))}</b></span>
-        <button class="ad-btn" data-restaurar="${esc(r)}">Restaurar esta versión</button></li>`).join("")
+        <li><span>${icono("reloj")}<b>${esc(r.fecha)}</b></span>
+        <button class="ad-btn" data-restaurar="${esc(r.id)}" data-fecha="${esc(r.fecha)}">Restaurar esta versión</button></li>`).join("")
         || `<li class="ad-vacio">Todavía no hay respaldos. Se crean al guardar cambios.</li>`;
     } catch (e) { ul.innerHTML = `<li class="ad-vacio">${esc(e.message)}</li>`; }
   }
@@ -597,6 +752,7 @@
     renderCategorias();
     renderSucursales();
     renderEmpresa();
+    fotosLocales();
     actualizarEstado();
   }
   function cambio() { renderTodo(); }
@@ -615,10 +771,10 @@
     guardando = true;
     actualizarEstado();
     try {
-      const r = await api("/api/admin/catalogo", "PUT", datos);
-      establecer(r.catalogo);
-      aviso("¡Listo! Los cambios ya se ven en el sitio.");
+      establecer(await Almacen.guardar(copia(datos)));
+      aviso(Almacen.avisoGuardado);
     } catch (e) {
+      console.error(String(e && e.stack || e));
       aviso(`No se pudo guardar: ${e.message}`, "error");
     } finally {
       guardando = false;
@@ -627,7 +783,7 @@
   }
 
   async function cargar() {
-    const d = await api("/api/admin/catalogo");
+    const d = await Almacen.leer();
     establecer(d);
   }
 
@@ -653,12 +809,13 @@
       btn.disabled = true;
       $("#errorLogin").textContent = "";
       try {
-        const r = await api("/api/login", "POST", { usuario: f.elements.usuario.value.trim(), clave: f.elements.clave.value });
+        const r = await Almacen.login(f.elements.usuario.value.trim(), f.elements.clave.value);
         f.elements.clave.value = "";
         mostrarPanel(r.usuario);
         if (!datos) { await cargar(); irA(location.hash.slice(1) || "productos"); }
         else actualizarEstado();
       } catch (err) {
+        if (err.configurar) { mostrarConfigurar(); return; }
         $("#errorLogin").textContent = err.message;
         f.elements.clave.select();
       } finally { btn.disabled = false; }
@@ -666,7 +823,7 @@
 
     $("#btnSalir").addEventListener("click", async () => {
       if (hayCambios() && !(await confirmar("¿Salir sin guardar?", "Tienes cambios sin guardar que se perderán.", "Salir"))) return;
-      try { await api("/api/logout", "POST", {}); } catch { /* ya estaba cerrada */ }
+      await Almacen.logout();
       datos = null;
       guardado = "";
       mostrarLogin();
@@ -770,7 +927,7 @@
       const f = e.target;
       if (f.elements.nueva.value !== f.elements.repetir.value) return errorCampo(f, "repetir", "Las contraseñas nuevas no coinciden");
       try {
-        await api("/api/admin/clave", "POST", { actual: f.elements.actual.value, nueva: f.elements.nueva.value });
+        await Almacen.clave(f.elements.actual.value, f.elements.nueva.value);
         f.reset();
         aviso("Contraseña actualizada");
       } catch (err) { aviso(err.message, "error"); }
@@ -780,10 +937,9 @@
       const b = e.target.closest("[data-restaurar]");
       if (!b) return;
       const extra = hayCambios() ? " Los cambios que no guardaste se perderán." : "";
-      if (!(await confirmar("¿Restaurar esta versión?", `El sitio volverá a como estaba el <b>${esc(fechaRespaldo(b.dataset.restaurar))}</b>. La versión actual queda respaldada.${extra}`, "Restaurar"))) return;
+      if (!(await confirmar("¿Restaurar esta versión?", `El sitio volverá a como estaba el <b>${esc(b.dataset.fecha)}</b>. La versión actual queda respaldada.${extra}`, "Restaurar"))) return;
       try {
-        const r = await api("/api/admin/restaurar", "POST", { archivo: b.dataset.restaurar });
-        establecer(r.catalogo);
+        establecer(await Almacen.restaurar(b.dataset.restaurar));
         renderRespaldos();
         aviso("Versión restaurada y publicada");
       } catch (err) { aviso(err.message, "error"); }
@@ -826,6 +982,7 @@
           const ruta = await subirImagen(archivo);
           form.elements[nombre].value = ruta;
           $(".ad-foto-prev", caja).innerHTML = `<img src="${esc(ruta)}" alt="">`;
+          fotosLocales(caja);
           $("[data-quitar-foto]", caja).hidden = false;
           editor?.alCambiar?.(form);
           aviso("Foto subida");
@@ -868,17 +1025,54 @@
     });
   }
 
+  /* ---------- Configuración inicial (modo GitHub) ---------- */
+  function mostrarConfigurar() {
+    $("#pantallaLogin").hidden = true;
+    $("#pantallaConfigurar").hidden = false;
+    const f = $("#formConfigurar");
+    if (!f.elements.owner.value && location.hostname.endsWith(".github.io")) {
+      f.elements.owner.value = location.hostname.split(".")[0];
+      f.elements.repo.value = location.pathname.split("/").filter(Boolean)[0] || location.hostname;
+    }
+  }
+  function eventosConfigurar() {
+    $("#linkConfigurar").addEventListener("click", (e) => { e.preventDefault(); mostrarConfigurar(); });
+    $("#volverLogin").addEventListener("click", (e) => { e.preventDefault(); $("#pantallaConfigurar").hidden = true; mostrarLogin(); });
+    $("#formConfigurar").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target, v = (n) => f.elements[n].value.trim(), btn = $("button[type=submit]", f);
+      $("#errorConfigurar").textContent = "";
+      if (f.elements.clave.value !== f.elements.repetir.value) { $("#errorConfigurar").textContent = "Las contraseñas no coinciden"; return; }
+      btn.disabled = true; btn.textContent = "Verificando con GitHub…";
+      try {
+        await GitHub.configurar({ usuario: v("usuario"), clave: f.elements.clave.value, token: v("token"), owner: v("owner"), repo: v("repo"), rama: v("rama") || "main" });
+        f.reset();
+        $("#pantallaConfigurar").hidden = true;
+        mostrarPanel(GitHub.repo.usuario);
+        await cargar();
+        irA("productos");
+        aviso("Panel configurado. Ya puedes ingresar desde cualquier dispositivo.");
+      } catch (err) {
+        $("#errorConfigurar").textContent = err.message;
+      } finally { btn.disabled = false; btn.textContent = "Guardar y entrar"; }
+    });
+  }
+
   /* ---------- Arranque ---------- */
   document.addEventListener("DOMContentLoaded", async () => {
     $$("[data-logo]").forEach((el) => (el.innerHTML = LOGO()));
     pintarIconos();
     if (!location.protocol.startsWith("http")) { $("#pantallaSinServidor").hidden = false; return; }
     eventos();
+    eventosConfigurar();
     try {
       // En un hosting estático (GitHub Pages) no existe la API: el panel no puede funcionar
-      const prueba = await fetch("/api/sesion", { credentials: "same-origin", cache: "no-store" });
-      if (prueba.status !== 200 && prueba.status !== 401) { $("#pantallaSinServidor").hidden = false; return; }
-      const s = await api("/api/sesion");
+      const prueba = await fetch("/api/sesion", { credentials: "same-origin", cache: "no-store" }).catch(() => ({ status: 0 }));
+      if (prueba.status !== 200 && prueba.status !== 401) {
+        Almacen = GitHub; // sitio estático: se guarda en el repositorio de GitHub
+        $("#linkConfigurar").hidden = false;
+      }
+      const s = await Almacen.sesion();
       mostrarPanel(s.usuario);
       await cargar();
       irA(location.hash.slice(1) || "productos");
