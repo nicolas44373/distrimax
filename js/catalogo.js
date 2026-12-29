@@ -23,7 +23,7 @@ const FLAGS = {
 const coincideTexto = (p, q) => {
   const t = normalizar(q.trim());
   if (!t) return true;
-  const texto = normalizar(`${p.nombre} ${p.marca || ""} ${p.sku} ${categoria(p.categoria)?.nombre} ${p.presentacion}`);
+  const texto = normalizar(`${p.nombre} ${p.marca || ""} ${p.sku} ${categoria(p.categoria)?.nombre} ${p.presentacion} ${(p.variantes || []).map((v) => v.nombre).join(" ")}`);
   return t.split(/\s+/).every((x) => texto.includes(x));
 };
 
@@ -61,6 +61,8 @@ function renderCategorias() {
   const enCat = PRODUCTOS.filter((p) => estado.cat === "todas" || p.categoria === estado.cat);
   Object.entries(FLAGS).forEach(([k, f]) => {
     $(`[data-cant="${k}"]`).textContent = enCat.filter(f.fn).length;
+    // Un filtro que no aplica a ningún producto del catálogo no se muestra
+    $(`[data-flag="${k}"]`).closest("label").hidden = !PRODUCTOS.some(f.fn) && !estado.flags.has(k);
     $(`[data-flag="${k}"]`).checked = estado.flags.has(k);
   });
 
@@ -75,7 +77,7 @@ function renderCabecera() {
   $("#tituloCatalogo").textContent = c ? c.nombre : "Catálogo online";
   $("#bajadaCatalogo").textContent = c
     ? `${c.descripcion}. Arma tu pedido y envíalo por WhatsApp.`
-    : "Pollo entero, trozados, huevos, pan rallado y congelados. Por mayor y por menor, con envío a domicilio o retiro en sucursal.";
+    : "Pollo entero, filet, patamuslo, rebozados, papas, pescados y pan rallado de las mejores marcas. Con envío a domicilio o retiro en sucursal.";
   $("#migaCat").textContent = c ? c.nombre : "";
   $("#migaSep").hidden = !c;
   document.title = `${c ? c.nombre + " · " : ""}Catálogo online · ${CONFIG.empresa}`;

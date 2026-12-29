@@ -60,27 +60,22 @@ function iniciarSlider() {
 
 /* ---------- Categorías ---------- */
 function renderCategorias() {
-  const grid = $("#categoriasGrid");
-  grid.insertAdjacentHTML("beforeend", CATEGORIAS.map((c, i) => {
+  // Tarjetas con la imagen de cada categoría (las mismas del catálogo de Pedix)
+  $("#categoriasGrid").innerHTML = CATEGORIAS.map((c, i) => {
     const total = PRODUCTOS.filter((p) => p.categoria === c.id).length;
+    if (!total) return "";
     return `
-    <a href="catalogo.html?cat=${c.id}" class="categoria-card foto revelar" style="--d:${(i % 3) * 0.06}s">
-      <img class="fondo" src="${esc(c.foto)}" alt="${esc(c.nombre)}" loading="lazy">
-      <span class="chip-cant">${total} producto${total === 1 ? "" : "s"}</span>
-      <div class="pie-card">
-        <div><h3>${esc(c.nombre)}</h3><p>${esc(c.descripcion)}</p></div>
+    <a href="catalogo.html?cat=${esc(c.id)}" class="categoria-card banner revelar" style="--d:${(i % 4) * 0.05}s">
+      <span class="banner-img">${c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nombre)}" loading="lazy">` : envaseSVG({ ...c.ilus, nombre: c.nombre })}</span>
+      <span class="pie-card">
+        <span><h3>${esc(c.nombre)}</h3><p>${total} producto${total === 1 ? "" : "s"}</p></span>
         <span class="ver">${icono("flecha")}</span>
-      </div>
+      </span>
     </a>`;
-  }).join("") + `
-    <a href="#envios" class="categoria-card foto envio revelar" style="--d:.12s">
-      <img class="fondo" src="img/empresa-entrega.jpg" alt="Entrega a domicilio" loading="lazy">
-      <span class="chip-cant">Sin pedido mínimo</span>
-      <div class="pie-card">
-        <div><h3>Envíos a domicilio</h3><p>${esc(zonasTexto(true))}.</p></div>
-        <span class="ver">${icono("flecha")}</span>
-      </div>
-    </a>`);
+  }).join("");
+  // Cifras de "Nosotros" según el catálogo
+  const cifra = $("[data-contar-productos]");
+  if (cifra) cifra.dataset.contar = PRODUCTOS.length;
 }
 
 /* ---------- Zonas de envío ---------- */
@@ -119,12 +114,15 @@ function renderSucursales() {
 function iniciarCarrusel() {
   const car = $("#carrusel");
   const barra = $("#carruselBarra");
-  const filtros = {
-    destacado: (p) => p.destacado,
-    mayorista: (p) => p.canal === "mayorista",
-    minorista: (p) => p.canal === "minorista",
-    oferta: (p) => p.precioAnterior,
-  };
+  // Pestañas: destacados + las categorías con más productos (se arman según el catálogo)
+  const filtros = { destacado: (p) => p.destacado };
+  const cats = CATEGORIAS.filter((c) => PRODUCTOS.filter((p) => p.categoria === c.id).length >= 3).slice(0, 4);
+  cats.forEach((c) => (filtros["cat:" + c.id] = (p) => p.categoria === c.id));
+  if (PRODUCTOS.some((p) => p.precioAnterior)) filtros.oferta = (p) => p.precioAnterior;
+  $("#tabsDestacados").innerHTML =
+    `<button class="tab activo" data-filtro="destacado" role="tab">Destacados</button>` +
+    cats.map((c) => `<button class="tab" data-filtro="cat:${esc(c.id)}" role="tab">${esc(c.nombre)}</button>`).join("") +
+    (filtros.oferta ? `<button class="tab" data-filtro="oferta" role="tab">Ofertas</button>` : "");
 
   const render = (f) => {
     car.innerHTML = PRODUCTOS.filter(filtros[f]).map(tarjetaProducto).join("");

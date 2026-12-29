@@ -22,7 +22,7 @@ node server.js --crear-admin USUARIO CLAVE
 ## Panel de administración (/admin)
 
 - **Productos**: alta, edición, duplicar, eliminar, precio directo en la tabla, mostrar/ocultar, marca, foto real,
-  destacado/nuevo/oferta (precio anterior) y ajuste de precios en bloque por porcentaje.
+  presentaciones con precio propio (calibres, tamaños de bolsa), destacado/nuevo/oferta (precio anterior) y ajuste de precios en bloque por porcentaje.
 - **Categorías**: nombre, descripción, foto de portada, colores y orden.
 - **Sucursales y envíos**: locales (dirección, horario, foto, Google Maps) y zonas de envío.
 - **Empresa y contacto**: WhatsApp de pedidos, teléfono, email, horario, Instagram, Facebook, pedido mínimo.
@@ -54,7 +54,9 @@ css/admin.css       Diseño del panel
 js/app.js           Núcleo: logo, ilustraciones, carrito, buscador, vista rápida, pie
 js/inicio.js        Portada (slider, carrusel, zonas, sucursales, formulario mayorista)
 js/catalogo.js      Lógica del catálogo
-img/                Fotos y logo (logo-gallo.png, logo-distrimax.jpg)
+img/                Logo, camión, entrega y sucursales
+img/productos/      Fotos de producto (del catálogo Pedix)
+img/categorias/     Banners de categorías y marcas
 img/subidas/        Fotos subidas desde el panel
 ```
 
@@ -97,8 +99,8 @@ En el peor caso, alguien podría modificar el repositorio (se revierte con git y
 En el plan gratis el disco no es permanente: los cambios hechos en el panel se pierden cuando el servicio se reinicia.
 Para uso real, agregar un disco persistente o bajar el catálogo con “Exportar” y subirlo al repositorio.
 
-## Créditos de fotografías (de referencia, reemplazables por fotos propias)
+## Imágenes
 
-- Unsplash (licencia Unsplash, uso libre): portada, huevos, congelados, gallinas, entrega, sucursales.
-- `img/cat-trozados.jpg`: "Raw leg chicken quarters", Wikimedia Commons, CC BY-SA 4.0.
-- `img/cat-pan-rallado.jpg`: "Bread crumbs", Wikimedia Commons, CC BY-SA 3.0.
+- `img/productos/` e `img/categorias/`: fotos de producto y banners de marca del catálogo de DistriMax en Pedix
+  (pedix.app/avicola-distrimax), convertidas a JPG con fondo blanco.
+- Unsplash (licencia Unsplash, uso libre): camión de reparto, entrega y sucursales (se pueden reemplazar por fotos propias).

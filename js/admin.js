@@ -335,7 +335,7 @@
     return PRODUCTOS.filter((p) =>
       (!filtros.cat || p.categoria === filtros.cat) &&
       (!filtros.estado || (filtros.estado === "visibles" ? p.activo !== false : p.activo === false)) &&
-      (!q || normalizar(`${p.nombre} ${p.marca || ""} ${p.sku || ""} ${p.presentacion || ""}`).includes(q)));
+      (!q || normalizar(`${p.nombre} ${p.marca || ""} ${p.sku || ""} ${p.presentacion || ""} ${(p.variantes || []).map((x) => x.nombre).join(" ")}`).includes(q)));
   }
 
   function filaProducto(p) {
@@ -357,8 +357,11 @@
         <td>${esc(cat ? cat.nombre : "—")}</td>
         <td class="ad-gris">${esc(p.presentacion || "")}</td>
         <td class="der">
-          <div class="ad-precio"><span>${esc(CONFIG.moneda)}</span><input type="number" min="0" step="1" inputmode="numeric" data-precio value="${p.precio ?? ""}" placeholder="Consultar" aria-label="Precio de ${esc(p.nombre)}"></div>
-          <small class="ad-gris">por ${esc(p.unidad || "unidad")}</small>
+          ${Array.isArray(p.variantes) && p.variantes.length > 1
+            ? `<button class="ad-precio-var" data-accion="editar" title="Editar precios de cada presentación"><small>desde</small> <b>${p.precio != null ? esc(CONFIG.moneda) + " " + Number(p.precio).toLocaleString("es-AR") : "Consultar"}</b></button>
+          <small class="ad-gris">${p.variantes.length} presentaciones</small>`
+            : `<div class="ad-precio"><span>${esc(CONFIG.moneda)}</span><input type="number" min="0" step="1" inputmode="numeric" data-precio value="${p.precio ?? ""}" placeholder="Consultar" aria-label="Precio de ${esc(p.nombre)}"></div>
+          <small class="ad-gris">por ${esc(p.unidad || "unidad")}</small>`}
         </td>
         <td><span class="ad-tag ${p.canal === "mayorista" ? "" : "claro"}">${p.canal === "mayorista" ? "Por mayor" : "Por menor"}</span><small class="ad-gris ad-bloque-txt">${esc(p.conservacion || "")}</small></td>
         <td class="cen"><label class="ad-switch" title="Mostrar u ocultar en el sitio"><input type="checkbox" data-activo ${p.activo !== false ? "checked" : ""}><i></i></label></td>
@@ -408,9 +411,28 @@
       acento: v("acento"),
       rotulo: v("rotulo").toUpperCase(),
     };
+    const vs = $$("[data-var-fila]", form)
+      .map((f) => ({ nombre: $("[data-var-nombre]", f).value.trim(), precio: numero($("[data-var-precio]", f).value) }))
+      .filter((x) => x.nombre);
+    if (vs.length > 1) {
+      p.variantes = vs;
+      const precios = vs.map((x) => x.precio).filter((x) => x != null);
+      p.precio = precios.length ? Math.min(...precios) : null;
+      delete p.precioAnterior;
+    } else {
+      delete p.variantes;
+      if (vs.length === 1 && vs[0].precio != null && p.precio == null) p.precio = vs[0].precio;
+    }
     if (!(p.precioAnterior > p.precio)) delete p.precioAnterior;
     return copia(p); // quita las claves vacías
   }
+
+  const filaVariante = (x = {}) => `
+    <div class="ad-variante" data-var-fila>
+      <input class="ad-input" data-var-nombre maxlength="120" placeholder="Ej.: Nº 6" value="${esc(x.nombre || "")}" aria-label="Nombre de la presentación">
+      <div class="ad-precio"><span>${esc(CONFIG.moneda)}</span><input type="number" min="0" step="1" inputmode="numeric" data-var-precio value="${x.precio ?? ""}" placeholder="Consultar" aria-label="Precio"></div>
+      <button type="button" class="ad-btn ad-btn-icono peligro" data-var-quitar title="Quitar">${icono("basura")}</button>
+    </div>`;
 
   function formularioProducto(p) {
     const marcas = [...new Set(PRODUCTOS.map((x) => x.marca).filter(Boolean))].sort();
@@ -442,6 +464,13 @@
           ${campo("Unidades por bulto", entrada("unidades", p.unidades, 'type="number" min="0" step="1" placeholder="Opcional"'), "Muestra el precio c/u")}
           ${campo("Peso aprox. (kg)", entrada("kg", p.kg, 'type="number" min="0" step="0.1" placeholder="Opcional"'))}
         </div>
+      </fieldset>
+
+      <fieldset class="ad-grupo">
+        <legend>Presentaciones con precio propio</legend>
+        <p class="ad-ayuda">Opcional. Ej.: calibres Nº 6, 7, 8 o bolsa x 10 / x 25 kg. Con 2 o más, el cliente elige en el catálogo y el precio de arriba pasa a ser “desde” (el más bajo).</p>
+        <div class="ad-variantes" id="listaVariantes">${(p.variantes || []).map(filaVariante).join("")}</div>
+        <button type="button" class="ad-btn" data-var-agregar>+ Agregar presentación</button>
       </fieldset>
 
       <fieldset class="ad-grupo">
@@ -544,6 +573,13 @@
     let n = 0;
     PRODUCTOS.forEach((p) => {
       if (cat && p.categoria !== cat) return;
+      if (Array.isArray(p.variantes) && p.variantes.length > 1) {
+        p.variantes.forEach((x) => { if (x.precio != null) x.precio = ajustar(x.precio); });
+        const precios = p.variantes.map((x) => x.precio).filter((x) => x != null);
+        p.precio = precios.length ? Math.min(...precios) : null;
+        n++;
+        return;
+      }
       if (p.precio != null) { p.precio = ajustar(p.precio); n++; }
       if (p.precioAnterior) p.precioAnterior = ajustar(p.precioAnterior);
     });
@@ -993,6 +1029,15 @@
       editor?.alCambiar?.(form);
     });
     form.addEventListener("click", (e) => {
+      if (e.target.closest("[data-var-agregar]")) {
+        const lista = $("#listaVariantes", form);
+        lista.insertAdjacentHTML("beforeend", filaVariante());
+        pintarIconos(lista);
+        $("[data-var-fila]:last-child [data-var-nombre]", lista).focus();
+        return editor?.alCambiar?.(form);
+      }
+      const q = e.target.closest("[data-var-quitar]");
+      if (q) { q.closest("[data-var-fila]").remove(); return editor?.alCambiar?.(form); }
       const b = e.target.closest("[data-quitar-foto]");
       if (!b) return;
       const nombre = b.dataset.quitarFoto, caja = $(`[data-foto="${nombre}"]`, form);

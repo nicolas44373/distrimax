@@ -304,3 +304,13 @@ body.admin { background: #F4F1EC; min-height: 100vh; font-size: 15px; }
 .ad-config { width: min(560px, 100%); }
 .ad-pasos { display: grid; gap: 6px; padding: 14px 14px 14px 34px; background: #FBF7F2; border: 1px solid #F0E6DA; border-radius: 12px; font-size: .88rem; color: var(--navy-2); }
 .ad-pasos a { color: var(--azul); font-weight: 600; text-decoration: underline; }
+
+/* Presentaciones con precio propio */
+.ad-ayuda { margin: 0 0 .8rem; font-size: .84rem; color: var(--muted); line-height: 1.5; }
+.ad-variantes { display: grid; gap: .5rem; margin-bottom: .7rem; }
+.ad-variantes:empty { display: none; }
+.ad-variante { display: grid; grid-template-columns: 1fr auto auto; gap: .5rem; align-items: center; }
+.ad-variante .ad-precio input { width: 110px; height: 42px; }
+.ad-precio-var { display: inline-flex; align-items: baseline; gap: .3rem; padding: .45rem .7rem; border: 1px dashed #E2DBD2; border-radius: 9px; background: #fff; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ad-precio-var:hover { border-color: var(--acento); }
+.ad-precio-var small { color: var(--muted); font-size: .75rem; }

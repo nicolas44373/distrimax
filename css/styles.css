@@ -735,6 +735,7 @@ a.contacto-tarjeta:hover { background: #EBEFF6; transform: translateX(4px); }
 .lista-cats .punto { width: 10px; height: 10px; border-radius: 3px; background: var(--color, var(--muted-2)); flex-shrink: 0; }
 .lista-cats .cant { margin-left: auto; font-size: .78rem; color: var(--muted); background: var(--superficie); padding: .1rem .5rem; border-radius: 999px; }
 .lista-cats button.activo .cant { background: rgba(255, 255, 255, .14); color: #fff; }
+.check[hidden], .filtro-bloque[hidden] { display: none !important; }
 .check { display: flex; align-items: center; gap: .7rem; padding: .45rem 0; cursor: pointer; font-size: .94rem; }
 .check input { appearance: none; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #CBD2DC; display: grid; place-items: center; cursor: pointer; transition: all .2s; }
 .check input:checked { background: var(--ink); border-color: var(--ink); }
@@ -1006,4 +1007,124 @@ a.contacto-tarjeta:hover { background: #EBEFF6; transform: translateX(4px); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* =========================================================================
+   Imágenes del catálogo (Pedix): vitrina del hero, tarjetas de categoría,
+   mosaico de marcas y selector de presentaciones
+   ========================================================================= */
+/* Hero sin fotos: fondo de marca + vitrina de productos */
+.slide-vitrina {
+  background:
+    radial-gradient(900px 620px at 80% 42%, rgba(239, 130, 37, .30), transparent 64%),
+    radial-gradient(700px 520px at -5% 105%, rgba(239, 130, 37, .14), transparent 60%),
+    linear-gradient(160deg, #1d1b18 0%, var(--ink) 60%);
+}
+.slide-vitrina::after { display: none; }
+.slide-vitrina::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px); background-size: 26px 26px;
+  mask-image: linear-gradient(90deg, transparent 30%, #000 75%); -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 75%);
+}
+.vitrina {
+  position: absolute; z-index: 1; top: 50%; right: max(24px, calc((100% - var(--ancho)) / 2));
+  width: min(44vw, 590px); transform: translateY(-44%);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.vitrina figure {
+  margin: 0; aspect-ratio: 1; background: #fff; border-radius: 22px; padding: 12px; display: grid; place-items: center;
+  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .06);
+  opacity: 0; transform: translateY(34px) scale(.96);
+  transition: opacity .9s var(--ease), transform .9s var(--ease);
+}
+.vitrina figure:nth-child(3n + 2) { margin-top: 44px; margin-bottom: -44px; }
+.vitrina img { width: 100%; height: 100%; object-fit: contain; }
+.slide.activo .vitrina figure { opacity: 1; transform: none; }
+.slide.activo .vitrina figure:nth-child(2) { transition-delay: .08s; }
+.slide.activo .vitrina figure:nth-child(3) { transition-delay: .16s; }
+.slide.activo .vitrina figure:nth-child(4) { transition-delay: .24s; }
+.slide.activo .vitrina figure:nth-child(5) { transition-delay: .32s; }
+.slide.activo .vitrina figure:nth-child(6) { transition-delay: .4s; }
+.slide.activo .vitrina figure:nth-child(n + 7) { transition-delay: .48s; }
+.vitrina.marcas { gap: 12px; }
+.vitrina.marcas figure { aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border-radius: 16px; }
+.vitrina.marcas figure:nth-child(3n + 2) { margin: 0; }
+.vitrina.marcas img { object-fit: cover; }
+.slide-vitrina .slide-contenido > * { max-width: min(640px, 52%); }
+
+/* Tarjetas de categoría con el banner de Pedix */
+.categoria-card.banner { padding: 0; min-height: 0; background: #fff; border: 1px solid var(--linea); color: var(--texto); }
+.categoria-card.banner::before, .categoria-card.banner::after { display: none; }
+.categoria-card.banner .banner-img { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #FE6908; }
+.categoria-card.banner .banner-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+.categoria-card.banner:hover .banner-img img { transform: scale(1.05); }
+.categoria-card.banner .pie-card { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: 1rem 1.1rem 1.1rem; }
+.categoria-card.banner h3 { font-size: 1.08rem; margin: 0 0 .1rem; color: var(--ink); }
+.categoria-card.banner p { font-size: .84rem; max-width: none; color: var(--muted); }
+.categoria-card.banner .ver { margin: 0; flex-shrink: 0; width: 40px; height: 40px; background: var(--superficie); box-shadow: none; color: var(--ink); }
+.categoria-card.banner:hover .ver { background: var(--acento); color: #fff; }
+
+/* Mosaico de marcas en "Nosotros" */
+.mosaico { padding: 0 0 2.5rem 0; }
+.mosaico-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mosaico-grid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; box-shadow: var(--sombra-sm); background: #FE6908; }
+.mosaico-grid img:nth-child(odd) { transform: translateY(18px); }
+.mosaico .sello { top: auto; bottom: -1rem; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.mosaico .sello img { width: 44px; height: 44px; }
+
+/* "Clientes mayoristas" sin foto de fondo */
+.clientes { background: radial-gradient(800px 500px at 90% 10%, rgba(239, 130, 37, .22), transparent 60%), var(--ink); }
+
+/* Menú de productos: miniaturas del banner */
+.mega-ilus { width: 84px; height: 48px; border-radius: 10px; }
+
+/* Selector de presentación */
+.variante { display: block; margin: .15rem 0 .55rem; }
+.variante select {
+  width: 100%; height: 40px; padding: 0 2.2rem 0 .8rem; border: 1.5px solid var(--linea); border-radius: 10px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B655E' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .7rem center / 16px;
+  appearance: none; font-size: .86rem; font-weight: 500; color: var(--texto); cursor: pointer; text-overflow: ellipsis;
+}
+.variante select:hover { border-color: #D8CFC4; }
+.variante select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px rgba(239, 130, 37, .18); }
+.vista-variantes { display: grid; gap: .4rem; margin: .4rem 0 1rem; }
+.vista-variantes > span { font-size: .8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.vista-variantes .variante select { height: 48px; font-size: .95rem; }
+.buscador-lista .pr small { font-size: .72rem; font-weight: 500; color: var(--muted); }
+/* Fotos de producto: se ven completas sobre fondo blanco */
+.producto-visual img, .vista-media > img, .item-media img, .buscador-lista .mini img, .ad-mini img { object-fit: contain; mix-blend-mode: multiply; }
+
+@media (max-width: 1180px) {
+  .vitrina { width: min(42vw, 480px); gap: 12px; }
+}
+@media (max-width: 1023px) {
+  /* Tablet y celular: la vitrina pasa a ser una fila arriba del texto */
+  .hero { min-height: max(720px, 100svh); }
+  .hero { --vit: min(calc((100vw - 68px) / 3), 150px); }
+  .vitrina {
+    top: calc(var(--topbar-h) + var(--header-h) + 18px); left: 0; right: 0; width: calc(var(--vit) * 3 + 20px); margin-inline: auto;
+    transform: none; gap: 10px;
+  }
+  .slide-vitrina .slide-contenido { padding-top: calc(var(--topbar-h) + var(--header-h) + 18px + var(--vit) + 36px); }
+  .vitrina.marcas { gap: 10px; }
+  .vitrina figure { border-radius: 16px; padding: 8px; }
+  .vitrina figure:nth-child(3n + 2) { margin: 0; }
+  .vitrina figure:nth-child(n + 4) { display: none; }
+  .vitrina.marcas figure:nth-child(n + 4) { display: block; }
+  .vitrina.marcas figure:nth-child(n + 7) { display: none; }
+  .slide-vitrina .slide-contenido > * { max-width: 700px; }
+  .slide-vitrina .slide-contenido { justify-content: flex-end; }
+}
+@media (max-width: 640px) {
+  .hero { --vit: min(calc((100vw - 48px) / 3), 130px); }
+  .vitrina, .vitrina.marcas { width: calc(var(--vit) * 3 + 16px); gap: 8px; }
+  .categorias-grid { grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .mosaico-grid img:nth-child(odd) { transform: translateY(10px); }
+  .vitrina.marcas { gap: 8px; }
+  .vitrina.marcas figure { border-radius: 10px; }
+  .categoria-card.banner .pie-card { padding: .75rem .8rem .85rem; }
+  .categoria-card.banner h3 { font-size: .95rem; }
+  .categoria-card.banner .ver { display: none; }
+  .mosaico-grid { gap: 10px; }
+  .mosaico-grid img { border-radius: 12px; }
 }

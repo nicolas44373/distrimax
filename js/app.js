@@ -67,6 +67,26 @@ const LOGO = () => `
 const precioRef = (p) =>
   p.precio && p.unidades ? `${fmt(p.precio / p.unidades)} c/u` : "";
 const porUnidad = (p) => `/ ${esc(p.unidad)}`;
+
+/* ---------- Presentaciones (variantes con su propio precio) ---------- */
+const variantesDe = (p) => (Array.isArray(p.variantes) && p.variantes.length > 1 ? p.variantes : null);
+const precioDe = (p, v) => { const vs = variantesDe(p); return vs && vs[v] ? vs[v].precio : p.precio; };
+const presTexto = (p) => p.presentacion || (variantesDe(p) ? `${p.variantes.length} presentaciones` : "");
+const nombreVariante = (p, v) => variantesDe(p)?.[v]?.nombre || "";
+// Por defecto se elige la presentación más económica
+const varianteInicial = (p) => {
+  const vs = variantesDe(p);
+  if (!vs) return 0;
+  let m = 0;
+  vs.forEach((x, i) => { if (x.precio != null && (vs[m].precio == null || x.precio < vs[m].precio)) m = i; });
+  return m;
+};
+const selectorVariantes = (p, sel = varianteInicial(p)) => {
+  const vs = variantesDe(p);
+  if (!vs) return "";
+  return `<label class="variante"><span class="solo-lectores">Presentación de ${esc(p.nombre)}</span>
+    <select data-variante="${p.id}">${vs.map((x, i) => `<option value="${i}" ${i === sel ? "selected" : ""}>${esc(x.nombre)}${x.precio != null ? ` · ${fmt(x.precio)}` : ""}</option>`).join("")}</select></label>`;
+};
 // Texto de zonas a partir de CONFIG.zonas (corto: abrevia San Miguel de Tucumán)
 const zonasTexto = (corto = false) => {
   const z = CONFIG.zonas.map((x) => (corto && /san miguel de tucum/i.test(x) ? "SMT" : x));
@@ -289,13 +309,14 @@ function tarjetaProducto(p) {
       <button class="producto-visual" data-vista="${p.id}" tabindex="-1" aria-hidden="true">${visual(p)}</button>
     </div>
     <div class="producto-info">
-      <span class="producto-cat">${esc(cat ? cat.nombre : "")}${p.marca ? ` · <b class="marca">${esc(p.marca)}</b>` : ""}</span>
+      <span class="producto-cat">${esc(cat ? cat.nombre : "")}${p.marca && p.marca !== cat?.nombre ? ` · <b class="marca">${esc(p.marca)}</b>` : ""}</span>
       <h3 class="producto-nombre"><button data-vista="${p.id}">${esc(p.nombre)}</button></h3>
-      <span class="producto-pres">${icono("paquete")} ${esc(p.presentacion)}</span>
+      <span class="producto-pres">${icono("paquete")} ${esc(presTexto(p))}</span>
       <span class="producto-tags"><i class="tag tag-${normalizar(p.conservacion || "")}">${esc(p.conservacion || "")}</i><i class="tag">${p.canal === "mayorista" ? "Por mayor" : "Por menor"}</i></span>
+      ${selectorVariantes(p)}
       <div class="producto-precio">
-        ${p.precio == null ? `<span class="precio consultar">Precio a consultar</span>` :
-          `<span class="precio">${fmt(p.precio)}</span><span class="por">${porUnidad(p)}</span>${p.precioAnterior ? `<s>${fmt(p.precioAnterior)}</s>` : ""}`}
+        ${precioDe(p, varianteInicial(p)) == null ? `<span class="precio consultar">Precio a consultar</span>` :
+          `<span class="precio" data-precio-txt>${fmt(precioDe(p, varianteInicial(p)))}</span><span class="por">${porUnidad(p)}</span>${p.precioAnterior && !variantesDe(p) ? `<s>${fmt(p.precioAnterior)}</s>` : ""}`}
         ${unitario}
       </div>
       <div class="producto-acciones">
@@ -314,32 +335,46 @@ function tarjetaProducto(p) {
 const Carrito = {
   clave: "distrimax_avicola_pedido",
   items: [],
+  // Cada ítem: { id, v (presentación elegida), cantidad }. La clave une producto y presentación.
+  claveDe: (id, v) => `${id}-${v ?? 0}`,
   cargar() {
     try { this.items = JSON.parse(localStorage.getItem(this.clave)) || []; } catch { this.items = []; }
-    this.items = this.items.filter((i) => producto(i.id));
+    this.items = this.items.filter((i) => {
+      const p = producto(i.id);
+      if (!p) return false;
+      const vs = variantesDe(p);
+      i.v = vs ? (vs[i.v] ? i.v : varianteInicial(p)) : 0;
+      return true;
+    });
   },
   guardar() {
-    localStorage.setItem(this.clave, JSON.stringify(this.items));
+    try { localStorage.setItem(this.clave, JSON.stringify(this.items)); } catch { /* sin almacenamiento */ }
     renderCarrito();
   },
-  agregar(id, cant = 1) {
-    const it = this.items.find((i) => i.id === id);
-    it ? (it.cantidad += cant) : this.items.push({ id, cantidad: cant });
+  buscar(clave) { return this.items.find((i) => this.claveDe(i.id, i.v) === clave); },
+  agregar(id, cant = 1, v = 0) {
+    const it = this.buscar(this.claveDe(id, v));
+    it ? (it.cantidad += cant) : this.items.push({ id, v, cantidad: cant });
     this.guardar();
   },
-  fijar(id, cant) {
-    const it = this.items.find((i) => i.id === id);
+  fijar(clave, cant) {
+    const it = this.buscar(clave);
     if (!it) return;
-    if (cant < 1) return this.quitar(id);
+    if (cant < 1) return this.quitar(clave);
     it.cantidad = cant;
     this.guardar();
   },
-  quitar(id) { this.items = this.items.filter((i) => i.id !== id); this.guardar(); },
+  quitar(clave) { this.items = this.items.filter((i) => this.claveDe(i.id, i.v) !== clave); this.guardar(); },
   vaciar() { this.items = []; this.guardar(); },
-  get detalle() { return this.items.map((i) => ({ ...i, p: producto(i.id) })); },
+  get detalle() {
+    return this.items.map((i) => {
+      const p = producto(i.id);
+      return { ...i, p, clave: this.claveDe(i.id, i.v), precio: precioDe(p, i.v), variante: nombreVariante(p, i.v) };
+    });
+  },
   get bultos() { return this.items.reduce((s, i) => s + i.cantidad, 0); },
-  get total() { return this.detalle.reduce((s, i) => s + (i.p.precio || 0) * i.cantidad, 0); },
-  get ahorro() { return this.detalle.reduce((s, i) => s + (i.p.precioAnterior ? (i.p.precioAnterior - i.p.precio) * i.cantidad : 0), 0); },
+  get total() { return this.detalle.reduce((s, i) => s + (i.precio || 0) * i.cantidad, 0); },
+  get ahorro() { return this.detalle.reduce((s, i) => s + (i.p.precioAnterior && !i.variante ? (i.p.precioAnterior - i.p.precio) * i.cantidad : 0), 0); },
 };
 
 function renderCarrito() {
@@ -355,31 +390,31 @@ function renderCarrito() {
   $("#carrito").classList.toggle("sin-items", !det.length);
 
   lista.innerHTML = det.length
-    ? det.map(({ id, cantidad, p }) => `
+    ? det.map(({ clave, cantidad, p, precio, variante }) => `
       <li class="item">
         <div class="item-media" style="--tinte:${categoria(p.categoria)?.tinte || "#F1F5F9"}">${visual(p)}</div>
         <div class="item-info">
           <strong>${esc(p.nombre)}</strong>
-          <small>${esc(p.presentacion)} · ${fmt(p.precio)} ${porUnidad(p)}</small>
+          <small>${esc(variante || presTexto(p))} · ${fmt(precio)} ${porUnidad(p)}</small>
           <div class="stepper stepper-sm">
-            <button data-item-step="${id}" data-delta="-1" aria-label="Restar">${icono("menos")}</button>
-            <input type="number" min="1" value="${cantidad}" data-item-input="${id}" aria-label="Cantidad">
-            <button data-item-step="${id}" data-delta="1" aria-label="Sumar">${icono("mas")}</button>
+            <button data-item-step="${clave}" data-delta="-1" aria-label="Restar">${icono("menos")}</button>
+            <input type="number" min="1" value="${cantidad}" data-item-input="${clave}" aria-label="Cantidad">
+            <button data-item-step="${clave}" data-delta="1" aria-label="Sumar">${icono("mas")}</button>
           </div>
         </div>
         <div class="item-fin">
-          <span>${p.precio == null ? "A cotizar" : fmt(p.precio * cantidad)}</span>
-          <button class="btn-icono" data-item-quitar="${id}" aria-label="Quitar">${icono("basura")}</button>
+          <span>${precio == null ? "A cotizar" : fmt(precio * cantidad)}</span>
+          <button class="btn-icono" data-item-quitar="${clave}" aria-label="Quitar">${icono("basura")}</button>
         </div>
       </li>`).join("")
-    : `<li class="carrito-vacio">${icono("bolsa")}<strong>Tu pedido está vacío</strong><p>Explora el catálogo y agrega productos por cajón, caja o maple.</p><a href="catalogo.html" class="btn btn-primario">Ir al catálogo</a></li>`;
+    : `<li class="carrito-vacio">${icono("bolsa")}<strong>Tu pedido está vacío</strong><p>Explora el catálogo y agrega productos por cajón, caja o bolsa.</p><a href="catalogo.html" class="btn btn-primario">Ir al catálogo</a></li>`;
 
   const total = Carrito.total;
   $("#carritoSubtotal").textContent = fmt(total);
   $("#carritoAhorro").textContent = `- ${fmt(Carrito.ahorro)}`;
   $("#filaAhorro").hidden = !Carrito.ahorro;
   $("#carritoTotal").textContent = fmt(total);
-  $("#notaCotizar").hidden = !det.some((i) => i.p.precio == null);
+  $("#notaCotizar").hidden = !det.some((i) => i.precio == null);
 
   const min = CONFIG.pedidoMinimo || 0;
   const barra = $("#minimo");
@@ -407,13 +442,13 @@ function enviarPedido(datos) {
   if (envio && datos.direccion) m += `*Dirección:* ${datos.direccion} (${datos.zona})\n`;
   if (envio && datos.pago) m += `*Pago:* ${datos.pago}\n`;
   m += `\n*Detalle*\n`;
-  det.forEach(({ cantidad, p }) => {
+  det.forEach(({ cantidad, p, precio, variante }) => {
     const plural = { "cajón": "cajones", "bolsón": "bolsones" }[p.unidad] || p.unidad + "s";
     const u = `${cantidad} ${cantidad > 1 ? plural : p.unidad}`;
-    m += `• ${u} — ${p.nombre} (${p.presentacion}) [${p.sku}] — ${p.precio == null ? "a cotizar" : fmt(p.precio * cantidad)}\n`;
+    m += `• ${u} — ${p.nombre} (${variante || presTexto(p)})${p.sku ? ` [${p.sku}]` : ""} — ${precio == null ? "a cotizar" : fmt(precio * cantidad)}\n`;
   });
   m += `\n*Total estimado: ${fmt(Carrito.total)}*`;
-  if (det.some((i) => i.p.precio == null)) m += `\n_(más productos a cotizar)_`;
+  if (det.some((i) => i.precio == null)) m += `\n_(más productos a cotizar)_`;
   if (datos.notas) m += `\n\n*Notas:* ${datos.notas}`;
   window.open(waLink(m), "_blank", "noopener");
 }
@@ -508,7 +543,7 @@ function inyectarComponentes() {
       <div class="pie-grid">
         <div class="pie-marca">
           <a href="index.html" class="logo logo-claro">${LOGO()}</a>
-          <p>Distribuidora avícola en Tucumán. Pollo entero, trozados, huevos, pan rallado y congelados, por mayor y por menor.</p>
+          <p>Distribuidora avícola en Tucumán. Pollo entero, filet, patamuslo, rebozados, papas, pescados y pan rallado de las mejores marcas.</p>
           <div class="redes">
             <a data-ig aria-label="Instagram">${icono("instagram")}</a>
             <a data-fb aria-label="Facebook">${icono("facebook")}</a>
@@ -545,8 +580,9 @@ function inyectarComponentes() {
   }
 
   $$("[data-logo]").forEach((el) => (el.innerHTML = LOGO()));
-  $$("[data-ig]").forEach((a) => { a.href = CONFIG.instagram; a.target = "_blank"; a.rel = "noopener"; });
-  $$("[data-fb]").forEach((a) => { a.href = CONFIG.facebook; a.target = "_blank"; a.rel = "noopener"; });
+  // Redes: si no hay enlace cargado, el botón no se muestra
+  [["[data-ig]", CONFIG.instagram], ["[data-fb]", CONFIG.facebook]].forEach(([sel, url]) =>
+    $$(sel).forEach((a) => { if (!url) { a.hidden = true; a.style.display = "none"; return; } a.href = url; a.target = "_blank"; a.rel = "noopener"; }));
 
   // Envío / retiro en el formulario del pedido
   const modo = $("#modoEntrega");
@@ -629,12 +665,13 @@ function abrirVista(id) {
     <div class="vista-info">
       <a class="producto-cat" href="catalogo.html?cat=${p.categoria}">${esc(cat?.nombre)}</a>
       <h2>${esc(p.nombre)}</h2>
-      <span class="sku">Código: ${esc(p.sku)}</span>
+      ${(p.marca && p.marca !== cat?.nombre) || p.sku ? `<span class="sku">${[p.marca && p.marca !== cat?.nombre ? `Marca: ${esc(p.marca)}` : "", p.sku ? `Código: ${esc(p.sku)}` : ""].filter(Boolean).join(" · ")}</span>` : ""}
       <div class="vista-precio">
-        ${p.precio == null ? `<span class="precio consultar">Precio a consultar</span>` : `<span class="precio">${fmt(p.precio)}</span>${p.precioAnterior ? `<s>${fmt(p.precioAnterior)}</s>` : ""}<small>${porUnidad(p)}</small>`}
+        ${precioDe(p, varianteInicial(p)) == null ? `<span class="precio consultar">Precio a consultar</span>` : `<span class="precio" data-precio-txt>${fmt(precioDe(p, varianteInicial(p)))}</span>${p.precioAnterior && !variantesDe(p) ? `<s>${fmt(p.precioAnterior)}</s>` : ""}<small>${porUnidad(p)}</small>`}
       </div>
+      ${variantesDe(p) ? `<div class="vista-variantes"><span>Elige la presentación</span>${selectorVariantes(p)}</div>` : ""}
       <dl class="vista-datos">
-        <div><dt>Presentación</dt><dd>${esc(p.presentacion)}</dd></div>
+        <div><dt>Presentación</dt><dd>${esc(presTexto(p))}</dd></div>
         <div><dt>Venta</dt><dd>${p.canal === "mayorista" ? "Por mayor" : "Por menor"} · por ${esc(p.unidad)}</dd></div>
         <div><dt>Conservación</dt><dd>${esc(p.conservacion || "-")}</dd></div>
         ${precioRef(p) ? `<div><dt>Precio de referencia</dt><dd>${precioRef(p)}</dd></div>` : ""}
@@ -647,7 +684,7 @@ function abrirVista(id) {
         </div>
         <button class="btn-agregar btn-agregar-lg" data-agregar="${p.id}">${icono("bolsa")}<span>Agregar al pedido</span></button>
       </div>
-      <a class="vista-consulta" target="_blank" rel="noopener" href="${waLink(`¡Hola ${CONFIG.empresa}! Quisiera consultar por: ${p.nombre} (${p.sku}).`)}">${WHATSAPP_SVG} Consultar por este producto</a>
+      <a class="vista-consulta" target="_blank" rel="noopener" href="${waLink(`¡Hola ${CONFIG.empresa}! Quisiera consultar por: ${p.nombre}${p.sku ? ` (${p.sku})` : ""}.`)}">${WHATSAPP_SVG} Consultar por este producto</a>
       <ul class="vista-beneficios">
         <li>${icono("camion")} Envíos a ${esc(zonasTexto(true))}</li>
         <li>${icono("escudo")} Cadena de frío garantizada</li>
@@ -662,7 +699,7 @@ function buscarProductos(q, limite = 6) {
   if (!t) return [];
   const partes = t.split(/\s+/);
   return PRODUCTOS.filter((p) => {
-    const texto = normalizar(`${p.nombre} ${p.marca || ""} ${p.sku} ${categoria(p.categoria)?.nombre} ${p.presentacion}`);
+    const texto = normalizar(`${p.nombre} ${p.marca || ""} ${p.sku} ${categoria(p.categoria)?.nombre} ${p.presentacion} ${(p.variantes || []).map((v) => v.nombre).join(" ")}`);
     return partes.every((x) => texto.includes(x));
   }).slice(0, limite);
 }
@@ -677,8 +714,8 @@ function renderBuscador(q) {
     ? `<p class="buscador-titulo">Productos</p><ul class="buscador-lista">${r.map((p) => `
         <li><button data-vista="${p.id}">
           <span class="mini" style="--tinte:${categoria(p.categoria)?.tinte}">${visual(p)}</span>
-          <span class="txt"><strong>${esc(p.nombre)}</strong><small>${esc(categoria(p.categoria)?.nombre)} · ${esc(p.presentacion)}</small></span>
-          <span class="pr">${fmt(p.precio)}</span>
+          <span class="txt"><strong>${esc(p.nombre)}</strong><small>${esc(categoria(p.categoria)?.nombre)} · ${esc(presTexto(p))}</small></span>
+          <span class="pr">${variantesDe(p) ? `<small>desde</small> ` : ""}${fmt(p.precio)}</span>
         </button></li>`).join("")}</ul>
         <a class="buscador-todos" href="catalogo.html?q=${encodeURIComponent(q)}">Ver todos los resultados ${icono("flecha")}</a>`
     : `<p class="buscador-vacio">Sin resultados para “${esc(q)}”. <a data-wsp-consulta href="${waLink(`¡Hola! ¿Tienen ${q}?`)}" target="_blank" rel="noopener">Consúltanos por WhatsApp</a>.</p>`;
@@ -771,17 +808,19 @@ function iniciarEventos() {
       return;
     }
     if (t.matches("[data-item-step]")) {
-      const id = +t.dataset.itemStep;
-      const it = Carrito.items.find((i) => i.id === id);
-      return Carrito.fijar(id, it.cantidad + +t.dataset.delta);
+      const clave = t.dataset.itemStep;
+      const it = Carrito.buscar(clave);
+      return it && Carrito.fijar(clave, it.cantidad + +t.dataset.delta);
     }
-    if (t.matches("[data-item-quitar]")) return Carrito.quitar(+t.dataset.itemQuitar);
+    if (t.matches("[data-item-quitar]")) return Carrito.quitar(t.dataset.itemQuitar);
 
     if (t.matches("[data-agregar]")) {
       const id = +t.dataset.agregar;
       const inp = t.parentElement.querySelector("[data-stepper] input");
       const cant = Math.max(1, parseInt(inp?.value) || 1);
-      Carrito.agregar(id, cant);
+      const sel = t.closest(".producto, .vista-info")?.querySelector("[data-variante]");
+      const v = sel ? +sel.value : 0;
+      Carrito.agregar(id, cant, v);
       if (inp) inp.value = 1;
       const label = t.querySelector("span");
       const original = label.textContent;
@@ -789,12 +828,21 @@ function iniciarEventos() {
       label.textContent = "Agregado";
       setTimeout(() => { t.classList.remove("agregado"); label.textContent = original; }, 1400);
       $$("[data-contador]").forEach((c) => { c.classList.remove("latido"); void c.offsetWidth; c.classList.add("latido"); });
-      toast(`${icono("check")} <span><strong>${cant} x ${esc(producto(id).nombre)}</strong> agregado</span> <button data-abrir-carrito>Ver pedido</button>`);
+      const vn = nombreVariante(producto(id), v);
+      toast(`${icono("check")} <span><strong>${cant} x ${esc(producto(id).nombre)}${vn ? ` (${esc(vn)})` : ""}</strong> agregado</span> <button data-abrir-carrito>Ver pedido</button>`);
     }
   });
 
   document.addEventListener("change", (e) => {
-    if (e.target.matches("[data-item-input]")) Carrito.fijar(+e.target.dataset.itemInput, parseInt(e.target.value) || 1);
+    if (e.target.matches("[data-item-input]")) Carrito.fijar(e.target.dataset.itemInput, parseInt(e.target.value) || 1);
+    // Al cambiar la presentación se actualiza el precio mostrado
+    if (e.target.matches("[data-variante]")) {
+      const p = producto(+e.target.dataset.variante);
+      const caja = e.target.closest(".producto, .vista-info");
+      const precio = precioDe(p, +e.target.value);
+      const txt = caja?.querySelector("[data-precio-txt]");
+      if (txt) txt.textContent = precio == null ? "Consultar" : fmt(precio);
+    }
   });
 
   $("#velo").addEventListener("click", cerrarTodo);

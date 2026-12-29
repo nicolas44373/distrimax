@@ -227,7 +227,15 @@ function validarCatalogo(d) {
       acento: color(p.acento, "#EF8225"),
       rotulo: texto(p.rotulo, 14),
     };
-    const pa = numero(p.precioAnterior); if (pa && out.precio && pa > out.precio) out.precioAnterior = pa;
+    const vs = (Array.isArray(p.variantes) ? p.variantes : []).slice(0, 30)
+      .map((v) => ({ nombre: texto(v?.nombre, 120), precio: numero(v?.precio) }))
+      .filter((v) => v.nombre);
+    if (vs.length > 1) {
+      out.variantes = vs;
+      const precios = vs.map((v) => v.precio).filter((x) => x !== null);
+      out.precio = precios.length ? Math.min(...precios) : null;
+    }
+    const pa = numero(p.precioAnterior); if (pa && out.precio && pa > out.precio && !out.variantes) out.precioAnterior = pa;
     const u = numero(p.unidades); if (u) out.unidades = u;
     const kg = numero(p.kg); if (kg) out.kg = kg;
     if (p.destacado) out.destacado = true;
