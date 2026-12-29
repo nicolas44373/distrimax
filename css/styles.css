@@ -925,7 +925,8 @@ a.contacto-tarjeta:hover { background: #EBEFF6; transform: translateX(4px); }
   .filtros {
     position: fixed; top: 0; left: 0; bottom: 0; z-index: 80; width: min(360px, 90%); padding: 1.4rem;
     background: #fff; overflow-y: auto; transform: translateX(-105%); transition: transform .5s var(--ease); visibility: hidden;
-    align-content: start;
+    align-content: start; align-self: stretch; height: 100vh; height: 100dvh;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   }
   .filtros.abierto { transform: none; visibility: visible; }
   .filtros-cabecera { display: flex; justify-content: space-between; align-items: center; }
