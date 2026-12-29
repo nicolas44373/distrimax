@@ -23,7 +23,7 @@
         "direccion": "Ruta 306, km 6",
         "localidad": "San Andrés, Tucumán",
         "horario": "Lun a Sáb de 7 a 14 h",
-        "imagen": "img/sucursal-san-andres.jpg",
+        "imagen": "img/fachada-san-andres.jpg",
         "mapa": "Ruta 306 km 6, San Andrés, Tucumán, Argentina"
       },
       {
@@ -32,7 +32,7 @@
         "direccion": "Av. Juan B. Justo 1111",
         "localidad": "San Miguel de Tucumán",
         "horario": "Lun a Sáb de 7 a 14 h",
-        "imagen": "img/sucursal-smt.jpg",
+        "imagen": "img/fachada-juan-b-justo.jpg",
         "mapa": "Av. Juan B. Justo 1111, San Miguel de Tucumán, Tucumán, Argentina"
       }
     ]
