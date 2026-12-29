@@ -6,6 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "dev": "node server.js",
     "crear-admin": "node server.js --crear-admin"
   },
   "engines": { "node": ">=18" }
